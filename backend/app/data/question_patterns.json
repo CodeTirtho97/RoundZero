@@ -1,0 +1,166 @@
+{
+  "_comment": "DSA problem patterns that anchor question generation. The generator maps a round's `focus` strings (from companies.json) onto these patterns via `aliases`, then asks the LLM to invent a NEW problem in that pattern at the requested difficulty. `description` steers the kind of problem; `io_hint` keeps the generated reference solution in a stdin->stdout shape Judge0 can validate.",
+  "patterns": [
+    {
+      "id": "arrays",
+      "label": "Arrays",
+      "aliases": ["arrays", "array problems", "complex array problems"],
+      "description": "In-place manipulation, prefix sums, Kadane-style scans, rotations, and counting problems over 1D/2D arrays.",
+      "io_hint": "Read n then n integers (space- or newline-separated); print the result on a single line."
+    },
+    {
+      "id": "strings",
+      "label": "Strings",
+      "aliases": ["strings", "string algorithms", "advanced string", "complex string problems"],
+      "description": "Parsing, anagram/palindrome checks, pattern matching, frequency counting, and string transformation problems.",
+      "io_hint": "Read one or more strings on separate lines; print the result string or count on one line."
+    },
+    {
+      "id": "hash_maps",
+      "label": "Hash Maps",
+      "aliases": ["hash maps", "hashing"],
+      "description": "Frequency maps, grouping, two-sum-style complements, and O(1) lookup problems.",
+      "io_hint": "Read n then the items; print the computed answer on one line."
+    },
+    {
+      "id": "two_pointers",
+      "label": "Two Pointers",
+      "aliases": ["two pointers"],
+      "description": "Opposite-end or fast/slow pointer scans: pair sums, container problems, in-place partitioning, dedup on sorted input.",
+      "io_hint": "Read n then n integers; print the result (count or value) on one line."
+    },
+    {
+      "id": "sliding_window",
+      "label": "Sliding Window",
+      "aliases": ["sliding window"],
+      "description": "Fixed- or variable-size windows: longest/shortest substring or subarray meeting a constraint, max/min in window.",
+      "io_hint": "Read the sequence and the window constraint; print the optimal length or value on one line."
+    },
+    {
+      "id": "binary_search",
+      "label": "Binary Search",
+      "aliases": ["binary search"],
+      "description": "Classic search on sorted data plus binary-search-on-answer (minimize/maximize a feasible value).",
+      "io_hint": "Read n, the array, and the target/constraint; print the index or optimal value on one line."
+    },
+    {
+      "id": "sorting",
+      "label": "Sorting",
+      "aliases": ["sorting", "sorting algorithms"],
+      "description": "Custom comparators, interval merging by sort, and problems that become easy after an O(n log n) sort.",
+      "io_hint": "Read n then the items; print the sorted or aggregated result on one line."
+    },
+    {
+      "id": "linked_lists",
+      "label": "Linked Lists",
+      "aliases": ["linked lists"],
+      "description": "Reversal, cycle detection, merge, and reordering — modelled over an array input the solution treats as a list.",
+      "io_hint": "Read n then n node values in order; print the resulting sequence on one line."
+    },
+    {
+      "id": "stacks_queues",
+      "label": "Stacks & Queues",
+      "aliases": ["stacks", "queues", "monotonic stack"],
+      "description": "Balanced brackets, next-greater-element, monotonic stack/queue, and expression evaluation.",
+      "io_hint": "Read the input sequence/expression; print the result on one line."
+    },
+    {
+      "id": "recursion",
+      "label": "Recursion",
+      "aliases": ["recursion", "basic recursion", "advanced recursion"],
+      "description": "Divide-and-conquer and self-referential decomposition: power, combinatorial counts, recursive parsing.",
+      "io_hint": "Read the parameters on the first line(s); print the result on one line."
+    },
+    {
+      "id": "backtracking",
+      "label": "Backtracking",
+      "aliases": ["backtracking"],
+      "description": "Exhaustive search with pruning: permutations, combinations, subsets, N-Queens-style placement, word search.",
+      "io_hint": "Read the input set/board; print the count of valid configurations (deterministic) on one line."
+    },
+    {
+      "id": "trees",
+      "label": "Trees",
+      "aliases": ["trees", "advanced trees", "complex trees", "binary trees"],
+      "description": "Traversals, path sums, diameter, LCA, BST validation — over a tree given as parent/edge or level-order input.",
+      "io_hint": "Read n then the tree as level-order values (use -1 for null) or as edges; print the result on one line."
+    },
+    {
+      "id": "graphs",
+      "label": "Graphs",
+      "aliases": ["graphs", "graph basics", "graph traversal", "graph algorithms", "advanced graphs", "advanced graph algorithms", "graph optimization", "large-scale graph algorithms"],
+      "description": "Connectivity, shortest path (BFS/Dijkstra), topological sort, cycle detection over directed/undirected graphs.",
+      "io_hint": "Read n (nodes) and m (edges), then m edge lines 'u v [w]'; print the result on one line."
+    },
+    {
+      "id": "bfs_dfs",
+      "label": "BFS / DFS",
+      "aliases": ["bfs", "dfs", "bfs/dfs", "flood fill"],
+      "description": "Grid/graph flood fill, island counting, level-order distances, and reachability.",
+      "io_hint": "Read grid dimensions then the grid rows; print the result count/distance on one line."
+    },
+    {
+      "id": "heap",
+      "label": "Heap / Priority Queue",
+      "aliases": ["heap", "heaps", "priority queues"],
+      "description": "Top-K, k-way merge, running median, and scheduling problems driven by a priority queue.",
+      "io_hint": "Read n, k, then the items; print the K results or aggregate on one line."
+    },
+    {
+      "id": "dynamic_programming",
+      "label": "Dynamic Programming",
+      "aliases": ["dynamic programming", "dp", "advanced dp", "complex dp"],
+      "description": "1D/2D DP: knapsack, LIS, edit distance, grid paths, interval DP. Favour clear state and transitions.",
+      "io_hint": "Read the sizing parameters then the data; print the single optimal numeric answer on one line."
+    },
+    {
+      "id": "intervals",
+      "label": "Intervals",
+      "aliases": ["interval problems", "intervals"],
+      "description": "Merge, insert, and count overlapping intervals; meeting-room and scheduling problems.",
+      "io_hint": "Read n then n 'start end' lines; print the result (count or merged set size) on one line."
+    },
+    {
+      "id": "bit_manipulation",
+      "label": "Bit Manipulation",
+      "aliases": ["bit manipulation", "bit manipulation at scale"],
+      "description": "XOR tricks, bit counting, subset enumeration via bitmasks, single-number problems.",
+      "io_hint": "Read n then n integers; print the resulting integer on one line."
+    },
+    {
+      "id": "union_find",
+      "label": "Union-Find",
+      "aliases": ["union-find", "disjoint set"],
+      "description": "Connectivity and component counting via disjoint-set union with path compression.",
+      "io_hint": "Read n and m then m 'u v' union lines; print the number of components on one line."
+    },
+    {
+      "id": "trie",
+      "label": "Trie",
+      "aliases": ["trie"],
+      "description": "Prefix insertion/search, autocomplete counts, and word-dictionary matching.",
+      "io_hint": "Read the word list and the queries; print the answer per query or an aggregate on one line."
+    },
+    {
+      "id": "segment_tree",
+      "label": "Segment Tree",
+      "aliases": ["segment trees", "segment tree", "fenwick"],
+      "description": "Range queries with point/range updates (sum, min, max) answered in logarithmic time.",
+      "io_hint": "Read n, the array, and the queries; print one answer per query, each on its own line."
+    },
+    {
+      "id": "concurrency",
+      "label": "Concurrency Concepts",
+      "aliases": ["concurrency", "concurrency basics", "concurrency patterns", "concurrent data structures", "concurrent systems concepts in code"],
+      "description": "Deterministic simulation of concurrency concepts (scheduling, rate limiting, producer-consumer order) expressed as a pure function of the input — no real threads.",
+      "io_hint": "Read the event/operation list; print the deterministic final state or order on one line."
+    },
+    {
+      "id": "practical",
+      "label": "Practical / General",
+      "aliases": ["practical coding", "practical scenarios", "practical problem solving", "problem decomposition", "clean code", "real-world constraints", "algorithms in context", "optimization", "optimization problems", "optimization under constraints", "optimization under scale", "spatial algorithms", "advanced spatial algorithms", "geo-spatial basics", "streaming data", "streaming data algorithms", "stream processing algorithms", "distributed data problems", "distributed algorithm concepts", "distributed algorithm concepts in code", "rate limiting algorithms", "recommendation algorithms", "financial domain scenarios", "algorithms with financial constraints", "financial precision", "defensive coding", "enterprise scenarios", "media-domain algorithms", "system-aware coding decisions", "system constraints in code", "system-level thinking in code", "complex system simulations", "complex system simulations in code", "distributed data structures", "memory optimization", "memory management concepts", "performance optimization", "performance-critical code", "parallel algorithms", "edge cases", "edge case handling", "correctness focus", "data structures", "advanced data structures", "advanced algorithms", "complex algorithms", "complex optimization"],
+      "description": "Realistic, self-contained algorithmic problems framed around a concrete scenario. Pick whatever data structure fits; keep the solution deterministic and the input parseable.",
+      "io_hint": "Read the scenario inputs as described in the statement; print the single deterministic answer on one line."
+    }
+  ]
+}

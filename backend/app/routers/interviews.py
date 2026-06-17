@@ -1,0 +1,237 @@
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.cache.redis_client import (
+    check_loop_limit,
+    delete_session_state,
+    format_retry,
+    get_redis,
+    set_session_state,
+)
+from app.config import settings
+from app.core.security import get_current_user
+from app.data.loader import get_company, get_rounds
+from app.db.models import InterviewSession, Resume, Round, User
+from app.db.session import get_session
+from app.schemas.session import SessionCreateRequest, SessionListItem, SessionOut, RoundOut
+
+import redis.asyncio as aioredis
+
+router = APIRouter(prefix="/sessions", tags=["sessions"])
+
+
+# ── helpers ───────────────────────────────────────────────────────────────────
+
+def _build_session_out(
+    session: InterviewSession,
+    rounds: list[Round],
+    company: dict,
+) -> SessionOut:
+    return SessionOut(
+        id=session.id,
+        company_id=session.company_id,
+        company_name=company["name"],
+        company_logo=company["logo_url"],
+        level=session.level,
+        status=session.status,
+        total_score=session.total_score,
+        rounds=[RoundOut.model_validate(r) for r in rounds],
+        created_at=session.created_at,
+        completed_at=session.completed_at,
+    )
+
+
+async def _get_session_or_404(
+    session_id: uuid.UUID,
+    user: User,
+    db: AsyncSession,
+) -> InterviewSession:
+    result = await db.execute(
+        select(InterviewSession)
+        .where(InterviewSession.id == session_id)
+        .where(InterviewSession.user_id == user.id)
+    )
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return session
+
+
+# ── endpoints ─────────────────────────────────────────────────────────────────
+
+@router.post("", status_code=status.HTTP_201_CREATED, response_model=SessionOut)
+async def create_session(
+    body: SessionCreateRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_session)],
+    redis: Annotated[aioredis.Redis, Depends(get_redis)],
+):
+    # Validate company + level exist in config
+    company = get_company(body.company_id)
+    if not company:
+        raise HTTPException(status_code=422, detail=f"Unknown company: {body.company_id}")
+
+    config_rounds = get_rounds(body.company_id, body.level)
+    if not config_rounds:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unknown level '{body.level}' for company '{body.company_id}'",
+        )
+
+    # Validate resume belongs to user (if provided)
+    if body.resume_id:
+        resume = await db.get(Resume, body.resume_id)
+        if not resume or resume.user_id != current_user.id:
+            raise HTTPException(status_code=404, detail="Resume not found")
+
+    # Rate limit: full interview loops per week
+    limited, retry_after = await check_loop_limit(redis, str(current_user.id))
+    if limited:
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                f"Weekly interview limit reached ({settings.RATE_LOOPS_PER_WEEK} loops/week). "
+                f"Try again in ~{format_retry(retry_after)}."
+            ),
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    # Create session row
+    session = InterviewSession(
+        user_id=current_user.id,
+        resume_id=body.resume_id,
+        company_id=body.company_id,
+        level=body.level,
+        status="pending",
+    )
+    db.add(session)
+    await db.flush()  # populate session.id before creating rounds
+
+    # Create round rows from company config
+    db_rounds: list[Round] = []
+    for cfg in config_rounds:
+        r = Round(
+            session_id=session.id,
+            round_order=cfg["order"],
+            type=cfg["type"],
+            label=cfg["label"],
+            duration_minutes=cfg["duration_minutes"],
+            difficulty=cfg["difficulty"],
+            status="pending",
+            max_score=10.0,
+        )
+        db.add(r)
+        db_rounds.append(r)
+
+    await db.flush()   # populate round IDs
+    await db.commit()
+    await db.refresh(session)
+    for r in db_rounds:
+        await db.refresh(r)
+
+    # Seed Redis — agents read this to know what to run next
+    await set_session_state(
+        redis,
+        str(session.id),
+        {
+            "session_id": str(session.id),
+            "user_id": str(current_user.id),
+            "company_id": body.company_id,
+            "level": body.level,
+            "status": "pending",
+            "current_round_index": 0,
+            "total_rounds": len(db_rounds),
+            "resume_id": str(body.resume_id) if body.resume_id else None,
+            "rounds": [
+                {
+                    "round_id": str(db_rounds[i].id),
+                    "order": cfg["order"],
+                    "type": cfg["type"],
+                    "label": cfg["label"],
+                    "difficulty": cfg["difficulty"],
+                    "focus": cfg["focus"],
+                    "duration_minutes": cfg["duration_minutes"],
+                    "status": "pending",
+                }
+                for i, cfg in enumerate(config_rounds)
+            ],
+        },
+    )
+
+    return _build_session_out(session, db_rounds, company)
+
+
+@router.get("", response_model=list[SessionListItem])
+async def list_sessions(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_session)],
+):
+    result = await db.execute(
+        select(InterviewSession)
+        .where(InterviewSession.user_id == current_user.id)
+        .order_by(InterviewSession.created_at.desc())
+    )
+    sessions = result.scalars().all()
+
+    items: list[SessionListItem] = []
+    for s in sessions:
+        company = get_company(s.company_id) or {"name": s.company_id, "logo_url": ""}
+
+        rounds_result = await db.execute(
+            select(Round).where(Round.session_id == s.id)
+        )
+        rounds = rounds_result.scalars().all()
+        completed = sum(1 for r in rounds if r.status == "completed")
+
+        items.append(
+            SessionListItem(
+                id=s.id,
+                company_id=s.company_id,
+                company_name=company["name"],
+                company_logo=company["logo_url"],
+                level=s.level,
+                status=s.status,
+                total_score=s.total_score,
+                total_rounds=len(rounds),
+                completed_rounds=completed,
+                created_at=s.created_at,
+                completed_at=s.completed_at,
+            )
+        )
+    return items
+
+
+@router.get("/{session_id}", response_model=SessionOut)
+async def get_session_detail(
+    session_id: uuid.UUID,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_session)],
+):
+    session = await _get_session_or_404(session_id, current_user, db)
+    company = get_company(session.company_id) or {"name": session.company_id, "logo_url": ""}
+
+    rounds_result = await db.execute(
+        select(Round)
+        .where(Round.session_id == session_id)
+        .order_by(Round.round_order)
+    )
+    rounds = rounds_result.scalars().all()
+
+    return _build_session_out(session, list(rounds), company)
+
+
+@router.delete("/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_session(
+    session_id: uuid.UUID,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_session)],
+    redis: Annotated[aioredis.Redis, Depends(get_redis)],
+):
+    session = await _get_session_or_404(session_id, current_user, db)
+    await db.delete(session)
+    await db.commit()
+    await delete_session_state(redis, str(session_id))

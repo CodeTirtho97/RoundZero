@@ -1,0 +1,3643 @@
+{
+  "companies": [
+    {
+      "id": "google",
+      "name": "Google",
+      "logo_url": "https://img.logo.dev/google.com",
+      "focus_areas": [
+        "algorithms",
+        "data structures",
+        "scalability",
+        "distributed systems"
+      ],
+      "interview_style": "Emphasis on optimal complexity and thinking aloud. Interviewers push toward O(n log n) or better and probe edge cases extensively. Clean code matters.",
+      "levels": {
+        "sde1": {
+          "title": "Software Engineer L3",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "sliding window"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "sliding window"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "trees",
+                "graphs",
+                "BFS",
+                "DFS",
+                "recursion"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "dsa",
+              "label": "Coding Round 3",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "scalability",
+                "databases",
+                "caching",
+                "load balancing",
+                "API design"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "behavioral",
+              "label": "Googleyness & Leadership",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "teamwork",
+                "problem-solving ownership",
+                "growth mindset",
+                "handling ambiguity"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "Software Engineer L4",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "advanced trees",
+                "backtracking"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "advanced trees",
+                "backtracking"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "graph algorithms",
+                "interval problems",
+                "bit manipulation",
+                "heap"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "dsa",
+              "label": "Coding Round 3",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "scalability",
+                "databases",
+                "caching",
+                "load balancing",
+                "API design"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "behavioral",
+              "label": "Googleyness & Leadership",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "leadership",
+                "conflict resolution",
+                "cross-team impact",
+                "influence without authority"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "Software Engineer L5",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "segment trees",
+                "trie",
+                "union-find",
+                "complex DP"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "segment trees",
+                "trie",
+                "union-find",
+                "complex DP"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "distributed algorithm concepts in code",
+                "concurrency",
+                "system constraints in code"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "dsa",
+              "label": "Coding Round 3",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "large-scale distributed systems",
+                "consistency models",
+                "CAP theorem",
+                "sharding"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "behavioral",
+              "label": "Googleyness & Leadership",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "strategic thinking",
+                "org-wide impact",
+                "technical vision",
+                "mentoring culture"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon",
+      "logo_url": "https://img.logo.dev/amazon.com",
+      "focus_areas": [
+        "leadership principles",
+        "practical coding",
+        "object-oriented design",
+        "customer obsession"
+      ],
+      "interview_style": "Every round weaves in Leadership Principles (LPs) via STAR-format questions. Coding is practical over algorithmic. Interviewers assess 'bar raising' potential.",
+      "levels": {
+        "sde1": {
+          "title": "Software Development Engineer SDE-I (L4)",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "practical scenarios"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "practical scenarios"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "trees",
+                "linked lists",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "behavioral",
+              "label": "Leadership Principles 1",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "customer obsession",
+                "ownership",
+                "bias for action",
+                "earn trust"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "hiring_manager",
+              "label": "Hiring Manager",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "team fit",
+                "past project deep-dive",
+                "handling ambiguity",
+                "delivering results",
+                "stakeholder management"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "Software Development Engineer SDE-II (L5)",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "complex string problems"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "complex string problems"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "graph algorithms",
+                "heap",
+                "advanced recursion",
+                "optimization"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "behavioral",
+              "label": "Leadership Principles 1",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "think big",
+                "hire and develop the best",
+                "frugality",
+                "have backbone"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "hiring_manager",
+              "label": "Hiring Manager",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "team fit",
+                "past project deep-dive",
+                "handling ambiguity",
+                "delivering results",
+                "stakeholder management"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "Software Development Engineer SDE-III (L6)",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced DP",
+                "graph algorithms",
+                "concurrency",
+                "optimization under constraints"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced DP",
+                "graph algorithms",
+                "concurrency",
+                "optimization under constraints"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "distributed data structures",
+                "complex system simulations in code"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "behavioral",
+              "label": "Leadership Principles 1",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "think big",
+                "hire and develop the best",
+                "ownership at org level"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "hiring_manager",
+              "label": "Hiring Manager",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "team fit",
+                "past project deep-dive",
+                "handling ambiguity",
+                "delivering results",
+                "stakeholder management"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft",
+      "logo_url": "https://img.logo.dev/microsoft.com",
+      "focus_areas": [
+        "problem-solving",
+        "design",
+        "collaboration",
+        "growth mindset"
+      ],
+      "interview_style": "Balanced between coding and design. Interviewers value communication and thought process. Growth mindset (Satya's culture shift) is assessed in behavioral rounds.",
+      "levels": {
+        "sde1": {
+          "title": "Software Engineer SDE-I (63-64)",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "linked lists",
+                "basic recursion"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "linked lists",
+                "basic recursion"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "trees",
+                "BFS/DFS",
+                "hash maps",
+                "binary search"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "dsa",
+              "label": "Coding Round 3",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Behavioral & Culture",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "growth mindset",
+                "collaboration",
+                "learning from failure",
+                "impact"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "Software Engineer SDE-II (65-66)",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "advanced string"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "advanced string"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "graph algorithms",
+                "backtracking",
+                "heap",
+                "interval problems"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "dsa",
+              "label": "Coding Round 3",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Behavioral & Leadership",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "driving impact",
+                "cross-team work",
+                "technical influence",
+                "customer focus"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "Senior Software Engineer (67)",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced algorithms",
+                "complex DP",
+                "graph algorithms",
+                "concurrent data structures"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced algorithms",
+                "complex DP",
+                "graph algorithms",
+                "concurrent data structures"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "system-level thinking in code",
+                "performance optimization",
+                "edge cases"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "dsa",
+              "label": "Coding Round 3",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Behavioral & Leadership",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "org-wide influence",
+                "technical strategy",
+                "people development",
+                "culture building"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "meta",
+      "name": "Meta",
+      "logo_url": "https://img.logo.dev/meta.com",
+      "focus_areas": [
+        "algorithms",
+        "product thinking",
+        "execution speed",
+        "collaboration"
+      ],
+      "interview_style": "Fast-paced coding with emphasis on correctness first, then optimization. Behavioral rounds use Meta's core values: Move Fast, Build for Everyone, Be Direct, Be Bold.",
+      "levels": {
+        "sde1": {
+          "title": "Software Engineer E3",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "linked lists",
+                "hash maps",
+                "strings"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "linked lists",
+                "hash maps",
+                "strings"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "trees",
+                "recursion",
+                "sorting",
+                "binary search"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "scalability",
+                "databases",
+                "caching",
+                "load balancing",
+                "API design"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Behavioral & Values",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "move fast",
+                "collaboration",
+                "ownership",
+                "learning from failure"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "Software Engineer E4",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "two pointers",
+                "sliding window"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "two pointers",
+                "sliding window"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "graph traversal",
+                "backtracking",
+                "heap",
+                "advanced trees"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "social graph",
+                "news feed",
+                "distributed storage",
+                "real-time systems"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Behavioral & Values",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "cross-functional influence",
+                "technical decisions",
+                "ambiguity handling",
+                "user impact"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "Software Engineer E5",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced DP",
+                "graph algorithms",
+                "interval trees",
+                "complex data structures"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced DP",
+                "graph algorithms",
+                "interval trees",
+                "complex data structures"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "concurrency patterns",
+                "optimization problems",
+                "bit manipulation at scale"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "Instagram/WhatsApp-scale systems",
+                "real-time messaging",
+                "content delivery",
+                "geo-distributed data"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Behavioral & Leadership",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "technical leadership",
+                "strategic impact",
+                "hiring bar",
+                "culture contribution"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "apple",
+      "name": "Apple",
+      "logo_url": "https://img.logo.dev/apple.com",
+      "focus_areas": [
+        "attention to detail",
+        "algorithms",
+        "system design",
+        "craftsmanship"
+      ],
+      "interview_style": "Detail-oriented process that values precision and correctness. Expect deep-dive follow-ups on any design decision. Strong emphasis on performance at hardware-software boundary.",
+      "levels": {
+        "sde1": {
+          "title": "Software Engineer ICT2",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "recursion",
+                "sorting algorithms"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "recursion",
+                "sorting algorithms"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "trees",
+                "graphs",
+                "hash maps",
+                "binary search"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "scalability",
+                "databases",
+                "caching",
+                "load balancing",
+                "API design"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "behavioral",
+              "label": "Values & Teamwork",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "craftsmanship",
+                "attention to detail",
+                "collaboration",
+                "user-first mindset"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "Software Engineer ICT3",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "advanced recursion",
+                "optimization"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "advanced recursion",
+                "optimization"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "complex algorithms",
+                "memory optimization",
+                "concurrent programming concepts"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "Apple-scale services",
+                "iCloud architecture",
+                "privacy by design",
+                "client-server systems"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "behavioral",
+              "label": "Values & Impact",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "ownership",
+                "quality standards",
+                "cross-functional collaboration",
+                "innovation"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "Senior Software Engineer ICT4",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced algorithms",
+                "performance-critical code",
+                "memory management concepts"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced algorithms",
+                "performance-critical code",
+                "memory management concepts"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "complex system simulations",
+                "parallel algorithms",
+                "optimization under tight constraints"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "platform architecture",
+                "privacy-first design",
+                "hardware-software co-design considerations"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "behavioral",
+              "label": "Leadership & Vision",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "technical vision",
+                "team building",
+                "product-engineering alignment",
+                "craft standards"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "logo_url": "https://img.logo.dev/netflix.com",
+      "focus_areas": [
+        "systems thinking",
+        "culture fit",
+        "autonomy",
+        "impact at scale"
+      ],
+      "interview_style": "Culture is paramount — Freedom and Responsibility. Interviewers look for senior judgment and context-not-control mindset. Fewer pure DSA rounds at higher levels.",
+      "levels": {
+        "sde1": {
+          "title": "Software Engineer L4",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "practical coding",
+                "problem decomposition",
+                "clean code"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "CDN concepts",
+                "streaming basics",
+                "distributed systems fundamentals"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "behavioral",
+              "label": "Culture Fit — Freedom & Responsibility",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "judgment",
+                "candor",
+                "selflessness",
+                "curiosity",
+                "courage"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "Senior Software Engineer L5",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "practical problem solving",
+                "clean maintainable code",
+                "trade-off discussions"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "video streaming at scale",
+                "CDN",
+                "adaptive bitrate",
+                "resilience patterns"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "behavioral",
+              "label": "Culture Fit — Freedom & Responsibility",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "operating with autonomy",
+                "impact without authority",
+                "honest feedback",
+                "context not control"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "Staff Software Engineer L6",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "complex algorithms",
+                "system-aware coding decisions",
+                "performance discussion"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "global-scale streaming infrastructure",
+                "multi-region redundancy",
+                "chaos engineering"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "behavioral",
+              "label": "Leadership & Culture",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "setting direction without mandate",
+                "organizational influence",
+                "talent density",
+                "keeper test perspective"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "uber",
+      "name": "Uber",
+      "logo_url": "https://img.logo.dev/uber.com",
+      "focus_areas": [
+        "real-time systems",
+        "geo-spatial algorithms",
+        "practical coding",
+        "scalability"
+      ],
+      "interview_style": "Strong emphasis on real-world system thinking. Coding problems often have geo/mapping flavor. Design rounds focus on dispatch, surge, and real-time matching systems.",
+      "levels": {
+        "sde1": {
+          "title": "Software Engineer I",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "hash maps",
+                "graphs",
+                "geo-spatial basics"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "hash maps",
+                "graphs",
+                "geo-spatial basics"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "OOP design",
+                "ride dispatch model",
+                "state machines"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "scalability",
+                "databases",
+                "caching",
+                "load balancing",
+                "API design"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Behavioral",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "customer focus",
+                "execution",
+                "collaboration",
+                "handling ambiguity"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "Software Engineer II",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "graph algorithms",
+                "priority queues",
+                "interval problems",
+                "concurrency basics"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "graph algorithms",
+                "priority queues",
+                "interval problems",
+                "concurrency basics"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 120,
+              "difficulty": "medium",
+              "focus": [
+                "payment system design",
+                "trip state machine",
+                "rate limiter",
+                "extensible OOP"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "ride matching",
+                "surge pricing system",
+                "real-time location tracking",
+                "notifications"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Behavioral",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "bold thinking",
+                "customer obsession",
+                "building trust",
+                "ownership"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "Senior Software Engineer",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced spatial algorithms",
+                "graph optimization",
+                "concurrency patterns"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced spatial algorithms",
+                "graph optimization",
+                "concurrency patterns"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 120,
+              "difficulty": "hard",
+              "focus": [
+                "platform SDK design",
+                "plugin architecture",
+                "extensible frameworks"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "Uber-scale dispatch system",
+                "global trip management",
+                "geo-partitioned databases"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Leadership & Impact",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "setting technical direction",
+                "cross-team influence",
+                "difficult trade-off decisions"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "logo_url": "https://img.logo.dev/stripe.com",
+      "focus_areas": [
+        "API design",
+        "distributed payments",
+        "correctness",
+        "developer experience"
+      ],
+      "interview_style": "Stripe values correctness over speed. API design thinking is central to design rounds. Interviewers appreciate candidates who think about developer experience and financial correctness.",
+      "levels": {
+        "sde1": {
+          "title": "Software Engineer L2",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "practical coding",
+                "clean code",
+                "edge case handling",
+                "correctness focus"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "practical coding",
+                "clean code",
+                "edge case handling",
+                "correctness focus"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "payment flow basics",
+                "idempotency",
+                "webhook systems",
+                "API design principles"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Behavioral",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "user focus",
+                "thoroughness",
+                "curiosity",
+                "working across teams"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "Software Engineer L3",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "algorithms with financial constraints",
+                "concurrency basics",
+                "defensive coding"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "algorithms with financial constraints",
+                "concurrency basics",
+                "defensive coding"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 120,
+              "difficulty": "medium",
+              "focus": [
+                "SDK design",
+                "API versioning",
+                "webhook delivery system",
+                "retry logic design"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "payment processing system",
+                "fraud detection",
+                "reconciliation",
+                "idempotency at scale"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Behavioral",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "technical depth",
+                "ownership",
+                "user advocacy",
+                "influence and alignment"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "Senior Software Engineer L4",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "complex distributed algorithms",
+                "financial precision",
+                "fault tolerance in code"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "complex distributed algorithms",
+                "financial precision",
+                "fault tolerance in code"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 120,
+              "difficulty": "hard",
+              "focus": [
+                "platform abstraction design",
+                "extensible billing engine",
+                "pluggable fraud rules"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "global payment infrastructure",
+                "multi-currency",
+                "regulatory compliance",
+                "settlement systems"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Leadership & Impact",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "technical vision",
+                "raising engineering standards",
+                "cross-org influence",
+                "product-engineering alignment"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "logo_url": "https://img.logo.dev/linkedin.com",
+      "focus_areas": [
+        "graph algorithms",
+        "professional network systems",
+        "data at scale",
+        "product impact"
+      ],
+      "interview_style": "Graph-heavy coding due to social network domain. Design rounds often involve professional networking scenarios. Culture emphasizes members-first and economic opportunity.",
+      "levels": {
+        "sde1": {
+          "title": "Software Engineer",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "hash maps",
+                "strings",
+                "graph basics"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "hash maps",
+                "strings",
+                "graph basics"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "trees",
+                "BFS/DFS",
+                "sorting",
+                "recursion"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "scalability",
+                "databases",
+                "caching",
+                "load balancing",
+                "API design"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Culture Add",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "members first",
+                "relationships matter",
+                "inspiration",
+                "collaboration"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "Senior Software Engineer",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "graph algorithms",
+                "DP",
+                "advanced data structures"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "graph algorithms",
+                "DP",
+                "advanced data structures"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "complex graph traversal",
+                "recommendation algorithms",
+                "interval problems"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "LinkedIn feed",
+                "People You May Know",
+                "job recommendation",
+                "messaging system"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Leadership & Impact",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "driving decisions",
+                "mentoring",
+                "cross-team collaboration",
+                "long-term thinking"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "Staff Software Engineer",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "large-scale graph algorithms",
+                "distributed data structures",
+                "optimization"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "large-scale graph algorithms",
+                "distributed data structures",
+                "optimization"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "professional graph at scale",
+                "search and relevance",
+                "data consistency across services"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Leadership 1",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "setting long-term technical direction",
+                "org influence",
+                "building high-performing teams"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "goldman_sachs",
+      "name": "Goldman Sachs",
+      "logo_url": "https://img.logo.dev/goldmansachs.com",
+      "focus_areas": [
+        "low-latency systems",
+        "algorithms",
+        "risk & correctness",
+        "financial domain"
+      ],
+      "interview_style": "Rigorous and detail-oriented. Strong emphasis on correctness, low-latency thinking, and risk awareness. A technical+resume round probes depth; behavioral checks integrity and team fit; an HR round closes the loop.",
+      "levels": {
+        "sde1": {
+          "title": "Analyst, Software Engineer",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "low-latency trading systems",
+                "risk calculation pipelines",
+                "market data feeds",
+                "transaction consistency",
+                "regulatory reporting"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Team Fit & Values",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "teamwork",
+                "integrity",
+                "client focus",
+                "risk awareness",
+                "attention to detail"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "Associate, Software Engineer",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "low-latency trading systems",
+                "risk calculation pipelines",
+                "market data feeds",
+                "transaction consistency",
+                "regulatory reporting"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Team Fit & Values",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "teamwork",
+                "integrity",
+                "client focus",
+                "risk awareness",
+                "attention to detail"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "Vice President, Software Engineer",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "low-latency trading systems",
+                "risk calculation pipelines",
+                "market data feeds",
+                "transaction consistency",
+                "regulatory reporting"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Team Fit & Values",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "teamwork",
+                "integrity",
+                "client focus",
+                "risk awareness",
+                "attention to detail"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "flipkart",
+      "name": "Flipkart",
+      "logo_url": "https://img.logo.dev/flipkart.com",
+      "focus_areas": [
+        "e-commerce scale",
+        "machine coding",
+        "system design",
+        "ownership"
+      ],
+      "interview_style": "India e-commerce scale focus. Heavy on machine coding and practical system design for high-traffic flash sales. Pragmatic problem solving over pure theory; an HR round closes the loop.",
+      "levels": {
+        "sde1": {
+          "title": "SDE-1",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "e-commerce catalog at scale",
+                "order management",
+                "inventory & pricing",
+                "flash-sale traffic",
+                "microservices"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "SDE-2",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 120,
+              "difficulty": "medium",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "e-commerce catalog at scale",
+                "order management",
+                "inventory & pricing",
+                "flash-sale traffic",
+                "microservices"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "SDE-3",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 120,
+              "difficulty": "hard",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "e-commerce catalog at scale",
+                "order management",
+                "inventory & pricing",
+                "flash-sale traffic",
+                "microservices"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "razorpay",
+      "name": "Razorpay",
+      "logo_url": "https://img.logo.dev/razorpay.com",
+      "focus_areas": [
+        "payments",
+        "API design",
+        "correctness",
+        "fintech systems"
+      ],
+      "interview_style": "Payments-correctness culture. API design and idempotency are central; technical depth on your resume projects is probed before an HR fit round.",
+      "levels": {
+        "sde1": {
+          "title": "SDE-1",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "payment gateway design",
+                "idempotency & reconciliation",
+                "fraud detection",
+                "webhook delivery",
+                "ledger systems"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "SDE-2",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "payment gateway design",
+                "idempotency & reconciliation",
+                "fraud detection",
+                "webhook delivery",
+                "ledger systems"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "SDE-3",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "payment gateway design",
+                "idempotency & reconciliation",
+                "fraud detection",
+                "webhook delivery",
+                "ledger systems"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "technical_resume",
+              "label": "Technical + Resume Deep Dive",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "resume project deep-dive",
+                "technology choices & trade-offs",
+                "OS fundamentals",
+                "DBMS & indexing",
+                "computer networks",
+                "OOP design"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swiggy",
+      "name": "Swiggy",
+      "logo_url": "https://img.logo.dev/swiggy.com",
+      "focus_areas": [
+        "real-time logistics",
+        "practical coding",
+        "scalability",
+        "execution speed"
+      ],
+      "interview_style": "Fast-paced and execution-first. Real-time logistics and machine coding feature heavily; design rounds center on dispatch and tracking at scale, then an HR close.",
+      "levels": {
+        "sde1": {
+          "title": "SDE-1",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "food delivery dispatch",
+                "real-time order tracking",
+                "restaurant discovery",
+                "surge & ETA prediction",
+                "geo-partitioned data"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "SDE-2",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 120,
+              "difficulty": "medium",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "food delivery dispatch",
+                "real-time order tracking",
+                "restaurant discovery",
+                "surge & ETA prediction",
+                "geo-partitioned data"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "SDE-3",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding",
+              "duration_minutes": 120,
+              "difficulty": "hard",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "food delivery dispatch",
+                "real-time order tracking",
+                "restaurant discovery",
+                "surge & ETA prediction",
+                "geo-partitioned data"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "zomato",
+      "name": "Zomato",
+      "logo_url": "https://img.logo.dev/zomato.com",
+      "focus_areas": [
+        "food-tech scale",
+        "algorithms",
+        "system design",
+        "customer focus"
+      ],
+      "interview_style": "Food-tech scale with a customer-obsession framing. A mix of DSA, system design for delivery pipelines, behavioral values, and an HR close.",
+      "levels": {
+        "sde1": {
+          "title": "SDE-1",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "restaurant search & ranking",
+                "order & delivery pipeline",
+                "real-time tracking",
+                "notifications at scale",
+                "review systems"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Culture & Customer Obsession",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "ownership",
+                "customer obsession",
+                "bias for action",
+                "frugality",
+                "adaptability"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "SDE-2",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "restaurant search & ranking",
+                "order & delivery pipeline",
+                "real-time tracking",
+                "notifications at scale",
+                "review systems"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Culture & Customer Obsession",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "ownership",
+                "customer obsession",
+                "bias for action",
+                "frugality",
+                "adaptability"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "medium",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "SDE-3",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "oa",
+              "label": "Online Assessment",
+              "duration_minutes": 90,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round 1",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "dsa",
+              "label": "Coding Round 2",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "restaurant search & ranking",
+                "order & delivery pipeline",
+                "real-time tracking",
+                "notifications at scale",
+                "review systems"
+              ]
+            },
+            {
+              "order": 5,
+              "type": "behavioral",
+              "label": "Culture & Customer Obsession",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "ownership",
+                "customer obsession",
+                "bias for action",
+                "frugality",
+                "adaptability"
+              ]
+            },
+            {
+              "order": 6,
+              "type": "hr",
+              "label": "HR Round",
+              "duration_minutes": 30,
+              "difficulty": "hard",
+              "focus": [
+                "compensation expectations",
+                "notice period & availability",
+                "culture fit",
+                "career goals",
+                "relocation"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cred",
+      "name": "CRED",
+      "logo_url": "https://img.logo.dev/cred.club",
+      "focus_areas": [
+        "product engineering",
+        "machine coding",
+        "fintech",
+        "design quality"
+      ],
+      "interview_style": "Design-quality obsessed. Machine coding appears twice — clean, extensible OOP matters more than raw algorithms. A premium product-engineering bar.",
+      "levels": {
+        "sde1": {
+          "title": "SDE-1",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "machine_coding",
+              "label": "Machine Coding 1",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "arrays",
+                "strings",
+                "hash maps",
+                "two pointers",
+                "recursion",
+                "sorting"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding 2",
+              "duration_minutes": 90,
+              "difficulty": "medium",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "credit-card bill management",
+                "rewards engine",
+                "secure fintech data",
+                "payment scheduling",
+                "fraud & risk"
+              ]
+            }
+          ]
+        },
+        "sde2": {
+          "title": "SDE-2",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "machine_coding",
+              "label": "Machine Coding 1",
+              "duration_minutes": 120,
+              "difficulty": "medium",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "dynamic programming",
+                "graphs",
+                "trees",
+                "binary search",
+                "backtracking",
+                "heap"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding 2",
+              "duration_minutes": 120,
+              "difficulty": "medium",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 45,
+              "difficulty": "medium",
+              "focus": [
+                "credit-card bill management",
+                "rewards engine",
+                "secure fintech data",
+                "payment scheduling",
+                "fraud & risk"
+              ]
+            }
+          ]
+        },
+        "sde3": {
+          "title": "SDE-3",
+          "rounds": [
+            {
+              "order": 1,
+              "type": "machine_coding",
+              "label": "Machine Coding 1",
+              "duration_minutes": 120,
+              "difficulty": "hard",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 2,
+              "type": "dsa",
+              "label": "Coding Round",
+              "duration_minutes": 45,
+              "difficulty": "hard",
+              "focus": [
+                "advanced graph algorithms",
+                "complex DP",
+                "segment trees",
+                "union-find",
+                "concurrency",
+                "optimization"
+              ]
+            },
+            {
+              "order": 3,
+              "type": "machine_coding",
+              "label": "Machine Coding 2",
+              "duration_minutes": 120,
+              "difficulty": "hard",
+              "focus": [
+                "object-oriented design",
+                "SOLID principles",
+                "design patterns",
+                "clean modular code",
+                "extensibility",
+                "writing testable code"
+              ]
+            },
+            {
+              "order": 4,
+              "type": "system_design",
+              "label": "System Design",
+              "duration_minutes": 60,
+              "difficulty": "hard",
+              "focus": [
+                "credit-card bill management",
+                "rewards engine",
+                "secure fintech data",
+                "payment scheduling",
+                "fraud & risk"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
