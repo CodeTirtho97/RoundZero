@@ -1,6 +1,6 @@
 # RoundZero
 
-🔗 **Live demo:** https://YOUR-APP.vercel.app &nbsp;·&nbsp; _(replace with your Vercel URL after deploying)_
+🔗 **Live demo:** https://round-zero-tirth-v1.vercel.app
 
 **A voice-first, multi-agent mock-interview platform.** Pick a company and level, and
 RoundZero runs a full, multi-round interview loop — coding, system design, machine
