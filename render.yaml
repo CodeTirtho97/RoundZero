@@ -1,0 +1,37 @@
+# Render blueprint for the RoundZero backend (FastAPI + WebSockets).
+# Postgres is on Neon and Redis on Upstash (external) — set their URLs as env vars
+# below. Render builds the Dockerfile's final stage (`prod`) automatically.
+#
+# Deploy: push this repo to GitHub, then Render → New → Blueprint → pick the repo.
+# Fill the `sync: false` secrets in the dashboard after the service is created.
+services:
+  - type: web
+    name: roundzero-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      # JWT signing secret — Render generates a strong random value once.
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      # Judge0: free public instance (no key). Swap for RapidAPI + JUDGE0_API_KEY if needed.
+      - key: JUDGE0_URL
+        value: https://ce.judge0.com
+      # ── secrets / per-deploy values: set these in the Render dashboard ──
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Neon: postgresql+asyncpg://USER:PASS@HOST/DB  (must use the asyncpg driver)
+      - key: DATABASE_URL
+        sync: false
+      # Upstash: rediss://default:PASS@HOST:PORT  (TLS)
+      - key: REDIS_URL
+        sync: false
+      # JSON array of allowed frontend origins, e.g. ["https://roundzero.vercel.app"]
+      - key: ALLOWED_ORIGINS
+        sync: false

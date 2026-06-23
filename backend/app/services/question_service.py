@@ -22,7 +22,7 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.question_generator import generate_question
+from app.agents.question_generator import generator_for
 from app.db.models import QuestionBank
 
 
@@ -69,14 +69,20 @@ async def get_question_for_round(
     or None if every path is exhausted.
     """
     if prefer_live:
-        result = await generate_question(
-            company_id=company_id,
-            level=level,
-            round_type=round_type,
-            difficulty=difficulty,
-            focus=focus_pool,  # generator picks a random focus from the pool
-        )
-        if result.question is not None:
+        # Dispatch by type: machine-coding spec, open prompt, or validated coding problem.
+        generate = generator_for(round_type)
+        try:
+            result = await generate(
+                company_id=company_id,
+                level=level,
+                round_type=round_type,
+                difficulty=difficulty,
+                focus=focus_pool,  # generator picks a random focus from the pool
+            )
+        except Exception:
+            # quota exhausted / generation error — fall back to the seeded bank
+            result = None
+        if result is not None and result.question is not None:
             question = QuestionBank(**result.question)
             session.add(question)
             await session.flush()  # assign id without committing

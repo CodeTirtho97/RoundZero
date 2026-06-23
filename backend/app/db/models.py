@@ -16,6 +16,15 @@ class User(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    first_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    last_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    # profile defaults (pre-fill Setup; optional)
+    default_level: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    preferred_language: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    target_companies: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    default_resume_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("resumes.id", ondelete="SET NULL"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
@@ -94,7 +103,6 @@ class QuestionBank(Base):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     tags: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
-    hints: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     # ── execution payload (populated by the question generator, used by OA/DSA rounds) ──
     constraints: Mapped[str | None] = mapped_column(Text, nullable=True)
     examples: Mapped[list | None] = mapped_column(JSON, nullable=True)         # [{input, output, explanation}]

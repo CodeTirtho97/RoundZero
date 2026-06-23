@@ -119,7 +119,6 @@ class GeneratedQuestion(BaseModel):
     constraints: str = ""
     examples: list[_Example] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
-    hints: dict[str, str] = Field(default_factory=dict)
     starter_code: dict[str, str] = Field(default_factory=dict)
     reference_solution_code: str
     test_cases: list[_TestCase]
@@ -148,13 +147,6 @@ class GeneratedQuestion(BaseModel):
         # tags: a comma string -> list
         if isinstance(d.get("tags"), str):
             d["tags"] = [t.strip() for t in d["tags"].split(",") if t.strip()]
-
-        # hints: list -> level_n dict; coerce all values to str
-        hints = d.get("hints")
-        if isinstance(hints, list):
-            d["hints"] = {f"level_{i + 1}": _as_text(h) for i, h in enumerate(hints)}
-        elif isinstance(hints, dict):
-            d["hints"] = {k: _as_text(v) for k, v in hints.items()}
 
         # starter_code: a bare string -> {python: code}; coerce values to str
         starter = d.get("starter_code")
@@ -197,18 +189,78 @@ _DIFFICULTY_GUIDE = {
     "hard": "Solvable in ~40 minutes by a strong candidate. Multiple steps or a clever optimisation; tight complexity expectations; n up to ~10^5-10^6.",
 }
 
+# What makes an OA problem different from a live DSA problem. OA is auto-graded with no
+# interviewer; DSA is a live, discussed problem. This shapes the FLAVOUR of the problem.
+_ROUND_STYLE = {
+    "oa": (
+        "This is an ONLINE ASSESSMENT: auto-graded against hidden tests with NO interviewer. "
+        "Make it crisp and fully self-contained — unambiguous input/output, exactly one correct "
+        "answer, no clarification needed. Keep the input format simple and machine-parseable, and "
+        "make the statement explicit about formatting (separators, ordering, edge outputs). Lean "
+        "hard into edge cases (empty, single element, min/max bounds, ties, duplicates) since "
+        "correctness on hidden cases is the whole game."
+    ),
+    "dsa": (
+        "This is a LIVE CODING interview: an interviewer watches and probes the candidate's "
+        "approach. Favour a problem with genuine DEPTH to discuss — an obvious brute-force PLUS a "
+        "meaningfully better solution, real time/space trade-offs to reason about, and natural "
+        "follow-up angles (optimise, handle a new constraint, analyse complexity). Keep the "
+        "input/output deliberately simple so the focus stays on the approach, not on parsing."
+    ),
+}
+
 _JSON_SCHEMA = """Return JSON with EXACTLY these keys:
 {
   "title": "short problem title (<= 80 chars)",
   "description": "full problem statement. MUST fully specify the input format (read from standard input) and the output format (write to standard output). Self-contained — a candidate must be able to solve it in any language from this text alone.",
   "constraints": "constraints on input sizes and value ranges as ONE plain-text JSON string; use \\n to separate lines, never raw markdown bullets",
-  "examples": [{"input": "exact stdin", "output": "the CORRECT stdout for this input", "explanation": "1 sentence"}],
+  "examples": [{"input": "exact stdin (small, valid for your solution)", "explanation": "1 sentence on what this case illustrates — do NOT state the output; the runner derives it from your code"}],
   "tags": ["pattern", "topic", "..."],
-  "hints": {"level_1": "nudge", "level_2": "stronger hint", "level_3": "near-solution approach"},
-  "starter_code": {"python": "def solve():\\n    # read input, print answer\\n    pass\\n\\nsolve()\\n"},
-  "reference_solution_code": "COMPLETE Python 3 program that reads from stdin and prints to stdout. Must run as-is and produce exactly the expected_output for every test case.",
+  "function_name": "the snake_case function the candidate implements, e.g. count_pairs",
+  "starter_code": {
+    "python": "function stub (empty body) + fixed stdin->call->print driver, with comments (see FUNCTION CONTRACT)",
+    "javascript": "same contract, idiomatic Node.js",
+    "java": "same contract, idiomatic Java (public class Main)",
+    "cpp": "same contract, idiomatic C++17",
+    "go": "same contract, idiomatic Go (package main)"
+  },
+  "reference_solution_code": "COMPLETE Python 3 program: the IMPLEMENTED function (same name/signature as the python starter) + the SAME driver. Runs as-is, reads stdin, prints stdout, matches every example.",
   "test_cases": [{"stdin": "input text matching the solution's input format"}]
 }"""
+
+
+# Context used when seeding the SHARED pool (company_id=None): a neutral, top-tier framing
+# so one generated question is reusable across every company's matching (type, difficulty)
+# slot. Patterns like "two pointers / medium" are not really company-specific, so seeding
+# them once here instead of per-company is the big token saver.
+_GENERIC_COMPANY = {
+    "name": "a top-tier software company",
+    "interview_style": "rigorous and fundamentals-first; values clean problem solving and clear communication",
+    "focus_areas": ["data structures", "algorithms", "problem solving"],
+}
+
+_GENERIC_LEVEL_TITLES = {
+    "sde1": "Software Engineer (entry level)",
+    "sde2": "Software Engineer (mid level)",
+    "sde3": "Senior Software Engineer",
+}
+
+
+def _generic_level_title(level: str) -> str:
+    return _GENERIC_LEVEL_TITLES.get(level, "Software Engineer")
+
+
+def _resolve_company_context(company_id: str | None, level: str):
+    """Return (company_dict, level_cfg, error). company_id=None -> the generic shared context."""
+    if company_id is None:
+        return _GENERIC_COMPANY, {"title": _generic_level_title(level)}, None
+    company = get_company(company_id)
+    if not company:
+        return None, None, f"unknown company '{company_id}'"
+    level_cfg = company["levels"].get(level)
+    if not level_cfg:
+        return None, None, f"unknown level '{level}' for {company_id}"
+    return company, level_cfg, None
 
 
 def _build_prompt(
@@ -235,6 +287,8 @@ def _build_prompt(
         f"I/O format guidance: {pattern['io_hint']}",
         f"Difficulty calibration: {_DIFFICULTY_GUIDE.get(difficulty, _DIFFICULTY_GUIDE['medium'])}",
         "",
+        f"Round style: {_ROUND_STYLE.get(round_type, _ROUND_STYLE['dsa'])}",
+        "",
         "Variation directive (make this problem distinct from any other on the same topic):",
         f"- Scenario framing: {variation.angle}.",
         f"- Target input scale: {variation.size_hint}.",
@@ -244,14 +298,28 @@ def _build_prompt(
         "- The problem must be NEW and unpredictable — not a copy of a well-known LeetCode/textbook problem (you may share the underlying pattern).",
         "- The reference solution MUST read all input from standard input and write only the answer to standard output.",
         "- Output must be deterministic: no randomness, no timestamps, stable ordering.",
+        "- FUNCTION CONTRACT (important): choose ONE function named by `function_name` whose parameters "
+        "are the PARSED input (e.g. an int and a list[int]), NOT raw stdin, and which RETURNS the answer. "
+        "The candidate implements ONLY this function. For EVERY language in `starter_code`, produce in "
+        "order: (1) a top comment 'Implement <function_name>(...). Do not change its signature, and do "
+        "not edit the driver below — it is how your code is tested.'; (2) the function with an EMPTY "
+        "body / TODO and NO solution; (3) a comment line '===== Do not edit below this line =====' then "
+        "a driver that reads stdin, parses it into the function's arguments, calls the function, and "
+        "prints the result in the exact required output format. The PYTHON starter MUST equal your "
+        "reference_solution_code with ONLY the function body replaced by the TODO (identical signature "
+        "and driver). The other languages' drivers must read the same stdin format and print the same "
+        "output format.",
         f"- Provide at least {settings.QUESTION_GEN_MIN_TEST_CASES} test cases. Each is just an stdin "
         "input string — you do NOT need to predict its output; a real runner derives the expected "
         "output from your reference solution.",
         "- CRITICAL: every test `stdin` MUST exactly match the input format your reference solution "
         "reads (same line count, same tokens), and the solution must run on it WITHOUT crashing. "
         "Cover edge cases (empty/min/max/boundary) — but only inputs your solution actually handles.",
-        "- For the `examples`, DO give the correct `output` — these are shown to the candidate and are "
-        "used to sanity-check that your reference solution matches the problem statement.",
+        "- EXAMPLES: provide 2-3 SMALL example inputs that exercise the core idea (include one edge "
+        "case). Give ONLY the `input` (and a 1-sentence `explanation`) — do NOT provide outputs. The "
+        "runner executes your reference_solution_code to derive the authoritative output for each, so "
+        "guessing outputs is unnecessary and ignored. Just ensure every example `input` is valid for "
+        "the exact stdin format your solution reads.",
         "- Flavour the scenario with the company's domain where natural, but keep it a pure algorithmic problem.",
         "",
         _JSON_SCHEMA,
@@ -260,9 +328,9 @@ def _build_prompt(
         parts += [
             "",
             "PREVIOUS ATTEMPT FAILED VALIDATION. The reference solution was executed against your "
-            "inputs and something went wrong (it crashed, parsed input incorrectly, or contradicted "
-            "your examples). Fix the SOLUTION and/or make the inputs match its expected format. "
-            "Details:",
+            "inputs and something went wrong (it failed to compile, crashed, parsed input "
+            "incorrectly, or produced no output). Fix the SOLUTION and/or make every input match the "
+            "exact stdin format it reads. Details:",
             feedback,
         ]
     return "\n".join(parts)
@@ -323,25 +391,25 @@ def _normalize_output(text: str) -> str:
 async def validate_question(q: GeneratedQuestion) -> tuple[bool, str]:
     """Validate by EXECUTION, deriving expected outputs from the reference solution.
 
-    We do not trust the model's predicted `expected_output` — LLMs are unreliable
-    at hand-simulating their own code. Instead:
+    The model is never asked for example/test outputs — we treat the reference
+    solution as the single source of truth and derive every output by running it:
 
       1. Run the reference solution on every test stdin (and every example input)
          with NO expected_output, so Judge0 reports clean-run vs error.
-      2. Reject if the solution fails to compile or crashes on any input
-         (NZEC/runtime error/TLE) — that means a buggy solution or inputs that
-         don't match its own format. Retry-worthy.
-      3. Otherwise the captured stdout BECOMES the authoritative expected_output.
-         We write it back into the test cases (and examples).
-      4. Lenient correctness guard: where the model provided an example output,
-         compare it to the executed result. If the model gave multiple example
-         outputs and NONE match, the solution likely doesn't implement the stated
-         problem — reject and retry.
+      2. Reject (retry-worthy) only if the solution fails to compile, crashes on any
+         input (NZEC/runtime error/TLE), or produces empty output everywhere — i.e.
+         a genuinely broken solution or inputs that don't match its own format.
+      3. Otherwise the captured stdout BECOMES the authoritative expected_output,
+         written back into the test cases and examples.
+
+    Because outputs are derived (never claimed), there is no "model said X but code
+    prints Y" failure mode — that class of rejection (the old token sink) is gone,
+    so a question fails only when the solution genuinely does not run.
 
     Mutates `q.test_cases[*].expected_output` and `q.examples[*].output` in place.
     """
     n_tests = len(q.test_cases)
-    # Examples with a non-empty input become extra probes for the correctness guard.
+    # Examples with a non-empty input are probed too, so we can derive their outputs.
     example_idx = [i for i, e in enumerate(q.examples) if e.input.strip()]
     probes = (
         [{"stdin": c.stdin} for c in q.test_cases]
@@ -373,28 +441,11 @@ async def validate_question(q: GeneratedQuestion) -> tuple[bool, str]:
     if all(d == "" for d in derived):
         return False, "Reference solution produced empty output on every test case."
 
-    # Lenient correctness guard against the model's stated example outputs.
-    claimed = [
-        (i, _normalize_output(q.examples[i].output))
-        for i in example_idx
-        if q.examples[i].output.strip()
-    ]
-    if len(claimed) >= 2:
-        matches = sum(
-            1
-            for (ex_i, claimed_out), res in zip(claimed, example_results)
-            if _normalize_output(res.stdout) == claimed_out
-        )
-        if matches == 0:
-            return False, (
-                "Reference solution output disagrees with every stated example — the "
-                "solution probably does not implement the problem as described. "
-                f"Example 1 stdin: {q.examples[example_idx[0]].input!r}, "
-                f"claimed: {claimed[0][1]!r}, "
-                f"actual: {_normalize_output(example_results[0].stdout)!r}"
-            )
-
-    # Write back the executed truth.
+    # Write back the executed truth as the single source of output. We never asked the
+    # model for outputs, so there is nothing to contradict — the reference solution
+    # defines the correct output and we derive it here. This is what keeps the retry
+    # loop (and token cost) low: a question is rejected only when the solution genuinely
+    # fails to run, not when the model mislabels an output.
     for c, out in zip(q.test_cases, derived):
         c.expected_output = out
     for pos, ex_i in enumerate(example_idx):
@@ -418,7 +469,6 @@ def _to_payload(
         "title": q.title.strip()[:255],
         "description": q.description.strip(),
         "tags": q.tags,
-        "hints": q.hints or None,
         "constraints": q.constraints.strip() or None,
         "examples": [e.model_dump() for e in q.examples] or None,
         "starter_code": starter,
@@ -450,14 +500,9 @@ async def generate_question(
     Returns a GenerationResult; `question` is a QuestionBank-ready dict on success,
     or None with `error`/`failures` populated when all attempts are exhausted.
     """
-    company = get_company(company_id)
-    if not company:
-        return GenerationResult(question=None, attempts=0, error=f"unknown company '{company_id}'")
-    level_cfg = company["levels"].get(level)
-    if not level_cfg:
-        return GenerationResult(
-            question=None, attempts=0, error=f"unknown level '{level}' for {company_id}"
-        )
+    company, level_cfg, err = _resolve_company_context(company_id, level)
+    if err:
+        return GenerationResult(question=None, attempts=0, error=err)
 
     rng = random.Random(seed)
     chosen_focus = rng.choice(focus) if isinstance(focus, list) and focus else (
@@ -530,3 +575,221 @@ async def generate_question(
         error="exhausted attempts without a validated question",
         failures=failures,
     )
+
+
+# ── open-ended (non-coding) generation ─────────────────────────────────────────
+# System design + conversational rounds. No code, no Judge0 — just an LLM-written prompt
+# stored as a bank FALLBACK so those rounds aren't a static shell once their agents ship.
+# (technical_resume is intentionally NOT here — it's resume-specific, generated live.)
+
+OPEN_ROUND_TYPES = {"system_design", "behavioral", "hiring_manager", "hr"}
+
+_OPEN_SYSTEM = (
+    "You design realistic, original interview PROMPTS for top-tier software companies. "
+    "You output ONLY a single valid JSON object — no markdown, no prose, no code fences."
+)
+
+_OPEN_GUIDE = {
+    "system_design": (
+        "a SYSTEM DESIGN task: an open-ended 'design ...' problem scaled to the company's domain. "
+        "The candidate sketches an architecture aloud and defends trade-offs."
+    ),
+    "behavioral": (
+        "a BEHAVIORAL / values question answered STAR-style, tied to the company's culture and the "
+        "focus area."
+    ),
+    "hiring_manager": (
+        "a HIRING MANAGER question about role fit, motivation, and the impact of past work."
+    ),
+    "hr": "an HR question about role logistics, compensation expectations, and culture fit.",
+}
+
+_OPEN_SCHEMA = """Return JSON with EXACTLY these keys:
+{
+  "title": "short title (<= 80 chars)",
+  "description": "the exact prompt the interviewer says aloud (2-5 sentences, self-contained, conversational)",
+  "constraints": "for system_design ONLY: key requirements/scale to consider, as \\n-separated lines; otherwise an empty string",
+  "tags": ["topic", "..."]
+}"""
+
+
+async def generate_open_question(
+    *,
+    company_id: str,
+    level: str,
+    round_type: str,
+    difficulty: str,
+    focus: str | list[str],
+    seed: int | None = None,
+) -> GenerationResult:
+    """Generate ONE non-coding interview prompt (system design / behavioral / HM / HR).
+
+    There's nothing to execute, so there's no Judge0/derive-by-execution step — we just
+    sanity-check the JSON. Cheaper + faster than coding generation. Lets QuotaExhaustedError
+    propagate so the seeder can stop cleanly.
+    """
+    from datetime import datetime, timezone
+
+    company, level_cfg, err = _resolve_company_context(company_id, level)
+    if err:
+        return GenerationResult(question=None, attempts=0, error=err)
+
+    rng = random.Random(seed)
+    chosen_focus = (
+        rng.choice(focus) if isinstance(focus, list) and focus else (focus if isinstance(focus, str) else "")
+    )
+    nonce = uuid4().hex[:8]
+
+    prompt = "\n".join(
+        [
+            f"Design ONE original {difficulty} prompt for a {round_type.upper()} interview round: "
+            f"{_OPEN_GUIDE.get(round_type, 'an interview question')}",
+            "",
+            f"Company: {company['name']}",
+            f"Role level: {level_cfg['title']}",
+            f"Company interview style: {company.get('interview_style', '')}",
+            f"Company focus areas: {', '.join(company.get('focus_areas', []))}",
+            f"Topic focus for THIS prompt: {chosen_focus}",
+            "",
+            "Requirements:",
+            "- Specific to the company's domain and realistic for the level.",
+            f"- NEW and not a generic textbook question; vary the scenario and names. (seed {nonce})",
+            "- Answerable in conversation; do NOT require writing code.",
+            "",
+            _OPEN_SCHEMA,
+        ]
+    )
+
+    llm = get_groq_llm(
+        temperature=settings.GENERATION_TEMPERATURE, json_mode=True, model=settings.GROQ_MODEL
+    )
+    try:
+        raw = await _invoke_llm(llm, _OPEN_SYSTEM, prompt)
+    except _GroqBadRequestError:  # type: ignore[misc]
+        return GenerationResult(question=None, attempts=1, error="groq json_validate_failed")
+
+    data = _extract_json(raw)
+    if not data or not data.get("title") or not data.get("description"):
+        return GenerationResult(question=None, attempts=1, error="unparseable or incomplete JSON")
+
+    payload = {
+        "company_id": company_id,
+        "type": round_type,
+        "difficulty": difficulty,
+        "title": str(data["title"]).strip()[:255],
+        "description": _as_text(data["description"]).strip(),
+        "tags": data.get("tags") if isinstance(data.get("tags"), list) else [],
+        "constraints": (_as_text(data.get("constraints", "")).strip() or None),
+        "examples": None,
+        "starter_code": None,
+        "reference_solution": None,
+        "test_cases": None,
+        "validated_at": datetime.now(timezone.utc),
+    }
+    return GenerationResult(question=payload, attempts=1)
+
+
+# ── machine-coding generation ──────────────────────────────────────────────────
+# A timed BUILD task (90-120 min), not a single-function problem and not a spoken
+# prompt. LLM-only (no Judge0 — there are no unit tests, the candidate ships a working
+# program). The acceptance criteria live in `constraints` so the round UI can show them
+# and the post-submission review agent can grade correctness against real requirements.
+
+_MC_SYSTEM = (
+    "You design realistic, original MACHINE CODING build tasks for top-tier software company "
+    "interviews — the kind a candidate implements end to end in 90-120 minutes. You output ONLY a "
+    "single valid JSON object — no markdown, no prose, no code fences."
+)
+
+_MC_SCHEMA = """Return JSON with EXACTLY these keys:
+{
+  "title": "short title (<= 80 chars)",
+  "description": "the build task the candidate reads: the scenario and what to build, in 3-6 sentences. Self-contained and unambiguous. Do NOT prescribe a language.",
+  "constraints": "the requirements and ACCEPTANCE CRITERIA, as \\n-separated lines: the core operations/APIs to implement, key entities, important edge cases, and what a complete solution must demonstrate (clean design, extensibility). 6-10 concrete lines.",
+  "tags": ["topic", "..."]
+}"""
+
+
+async def generate_machine_coding_question(
+    *,
+    company_id: str,
+    level: str,
+    round_type: str,
+    difficulty: str,
+    focus: str | list[str],
+    seed: int | None = None,
+) -> GenerationResult:
+    """Generate ONE machine-coding build spec (description + acceptance criteria).
+
+    No Judge0/derive-by-execution — there's nothing to execute, just a sanity-check of the
+    JSON. Lets QuotaExhaustedError propagate so the seeder can stop cleanly.
+    """
+    from datetime import datetime, timezone
+
+    company, level_cfg, err = _resolve_company_context(company_id, level)
+    if err:
+        return GenerationResult(question=None, attempts=0, error=err)
+
+    rng = random.Random(seed)
+    chosen_focus = (
+        rng.choice(focus) if isinstance(focus, list) and focus else (focus if isinstance(focus, str) else "")
+    )
+    nonce = uuid4().hex[:8]
+
+    prompt = "\n".join(
+        [
+            f"Design ONE original {difficulty} MACHINE CODING build task for a 90-120 minute round.",
+            "",
+            f"Company: {company['name']}",
+            f"Role level: {level_cfg['title']}",
+            f"Company interview style: {company.get('interview_style', '')}",
+            f"Company focus areas: {', '.join(company.get('focus_areas', []))}",
+            f"Topic focus for THIS task: {chosen_focus}",
+            "",
+            "Requirements:",
+            "- A self-contained system to build (e.g. an in-memory store, a booking/dispatch engine, "
+            "a rate limiter, a parser) — not a single algorithm and not a distributed-systems design.",
+            "- Buildable from scratch in the time limit, with clear, gradable acceptance criteria.",
+            "- Reward clean OOP/abstractions and extensibility appropriate to the level.",
+            f"- NEW and not a generic textbook task; vary the scenario and names. (seed {nonce})",
+            "",
+            _MC_SCHEMA,
+        ]
+    )
+
+    llm = get_groq_llm(
+        temperature=settings.GENERATION_TEMPERATURE, json_mode=True, model=settings.GROQ_MODEL
+    )
+    try:
+        raw = await _invoke_llm(llm, _MC_SYSTEM, prompt)
+    except _GroqBadRequestError:  # type: ignore[misc]
+        return GenerationResult(question=None, attempts=1, error="groq json_validate_failed")
+
+    data = _extract_json(raw)
+    if not data or not data.get("title") or not data.get("description"):
+        return GenerationResult(question=None, attempts=1, error="unparseable or incomplete JSON")
+
+    payload = {
+        "company_id": company_id,
+        "type": round_type,
+        "difficulty": difficulty,
+        "title": str(data["title"]).strip()[:255],
+        "description": _as_text(data["description"]).strip(),
+        "tags": data.get("tags") if isinstance(data.get("tags"), list) else [],
+        "constraints": (_as_text(data.get("constraints", "")).strip() or None),
+        "examples": None,
+        "starter_code": None,
+        "reference_solution": None,
+        "test_cases": None,
+        "validated_at": datetime.now(timezone.utc),
+    }
+    return GenerationResult(question=payload, attempts=1)
+
+
+def generator_for(round_type: str):
+    """Pick the generator for a round type: machine-coding spec, open prompt, or validated coding."""
+    if round_type == "machine_coding":
+        return generate_machine_coding_question
+    if round_type in OPEN_ROUND_TYPES:
+        return generate_open_question
+    return generate_question

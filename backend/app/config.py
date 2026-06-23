@@ -4,9 +4,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
+    # Environment — "development" (relaxed) or "production" (strict). Drives the
+    # exam-mode gate, rate-limit enforcement, etc. via the properties below.
+    ENVIRONMENT: str = "development"
+
     # LLM
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"  # reasoning model for all text agents
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"  # reasoning model for offline agents (gen, scoring)
+    # Live conversation (DSA interviewer) uses a faster, higher-free-tier-quota model so it
+    # stays responsive and doesn't exhaust the 70B daily token budget. Override via env.
+    GROQ_LIVE_MODEL: str = "llama-3.1-8b-instant"
     GENERATION_TEMPERATURE: float = 0.7  # question generator — some variety, still grounded
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"  # used for vision (resume parsing, whiteboard)
@@ -29,6 +36,9 @@ class Settings(BaseSettings):
     # back to the seeded bank on failure/quota. False = bank-first (fast/free),
     # live only when the bank is empty.
     ROUND_PREFER_LIVE: bool = True
+    # "exam mode": fraction of a round's time before it can be finished, when strict
+    # (production). Relaxed to 0 in development — see `submit_gate_fraction` below.
+    ROUND_MIN_SUBMIT_FRACTION_PROD: float = 0.2
 
     # Rate limits (per user, rolling windows) — keep the free-tier budget sustainable
     RATE_LOOPS_PER_WEEK: int = 2        # full interview loops (session creations) / 7 days
@@ -53,6 +63,21 @@ class Settings(BaseSettings):
     LANGCHAIN_TRACING_V2: bool = False
     LANGCHAIN_API_KEY: str = ""
     LANGCHAIN_PROJECT: str = "roundzero"
+
+    # ── environment-derived behaviour (strict in prod, relaxed in dev) ──────────
+    @property
+    def is_prod(self) -> bool:
+        return self.ENVIRONMENT.lower() in ("production", "prod")
+
+    @property
+    def submit_gate_fraction(self) -> float:
+        """20% finish-gate in production; disabled in development for easy testing."""
+        return self.ROUND_MIN_SUBMIT_FRACTION_PROD if self.is_prod else 0.0
+
+    @property
+    def enforce_rate_limits(self) -> bool:
+        """Per-user rate limits enforced in production; off in development."""
+        return self.is_prod
 
 
 settings = Settings()

@@ -1,5 +1,10 @@
-# Environment
-backend/.env
+# Environment — never commit real env files (any dir); only .env.example is tracked
+.env
+.env.*
+!.env.example
+
+# DB dumps (e.g. question_bank.sql from the seeding/copy-to-prod workflow)
+*.sql
 
 # Python
 __pycache__/
@@ -36,3 +41,4 @@ Thumbs.db
 RoundZero_Product.md
 RoundZero_Implementation.md
 SEEDING_PROGRESS.md
+SEEDING_COMMANDS.md

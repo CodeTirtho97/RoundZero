@@ -1,0 +1,21 @@
+# Never bake secrets or local cruft into the prod image.
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.venv/
+venv/
+env/
+
+# DB dumps (e.g. question_bank.sql) — copied to prod separately, not in the image.
+*.sql
+
+.git/
+.gitignore
+*.md

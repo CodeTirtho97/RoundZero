@@ -1,33 +1,62 @@
-// Landing page. Kicks off the Kokoro TTS preload on mount so the ~250MB model
-// downloads during the user's natural setup flow, not when the first round starts.
+// Landing page. Also kicks off the Kokoro TTS preload on mount so the ~250MB
+// model downloads during the user's natural browsing, not at the first round.
+import { useNavigate } from "react-router-dom";
+
+import CompanyWall from "../components/landing/CompanyWall";
+import Hero from "../components/landing/Hero";
+import {
+  AgencyMoment,
+  FinalCTA,
+  Footer,
+  HowItWorks,
+  RoundTypes,
+  WhyDifferent,
+} from "../components/landing/Sections";
+import Logo from "../components/shared/Logo";
+import ThemeToggle from "../components/shared/ThemeToggle";
+import VoiceStatusPill from "../components/shared/VoiceStatusPill";
 import { useKokoroLoader } from "../hooks/useKokoroLoader";
 
 export default function Home() {
-  const kokoro = useKokoroLoader(true); // autoload = preload on mount
+  const navigate = useNavigate();
+  useKokoroLoader(true); // preload Kokoro on mount
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-950 text-white">
-      <div className="text-center">
-        <h1 className="text-5xl font-bold tracking-tight">RoundZero</h1>
-        <p className="mt-3 text-lg text-gray-400">
-          Round Zero is where you prepare. Round One is where you win.
-        </p>
+    <div className="min-h-screen">
+      {/* nav */}
+      <nav className="fixed inset-x-0 top-0 z-40 border-b border-black/10 bg-white/80 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-gray-900/80 dark:shadow-none">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+          <Logo size={30} />
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <button
+              onClick={() => navigate("/login?mode=signup")}
+              className="rounded-lg bg-gradient-to-r from-amber-500 to-rose-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-rose-500/20 transition hover:brightness-110"
+            >
+              Sign up
+            </button>
+            <button
+              onClick={() => navigate("/login")}
+              className="rounded-lg border border-black/15 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-black/5 dark:border-white/15 dark:text-gray-200 dark:hover:bg-white/10"
+            >
+              Log in
+            </button>
+          </div>
+        </div>
+      </nav>
 
-        <button
-          type="button"
-          className="mt-8 rounded-lg bg-indigo-600 px-6 py-3 font-medium hover:bg-indigo-500"
-        >
-          Start a mock interview
-        </button>
-      </div>
+      <main>
+        <Hero />
+        <CompanyWall />
+        <WhyDifferent />
+        <HowItWorks />
+        <RoundTypes />
+        <AgencyMoment />
+        <FinalCTA />
+      </main>
+      <Footer />
 
-      {/* Subtle voice-engine preload indicator */}
-      <div className="absolute bottom-6 text-xs text-gray-500" aria-live="polite">
-        {kokoro.status === "loading" && <>Preparing voice engine… {kokoro.progress}%</>}
-        {kokoro.status === "ready" && <>Voice engine ready</>}
-        {kokoro.status === "unsupported" && <>Voice will use your browser's built-in speech</>}
-        {kokoro.status === "error" && <>Voice engine unavailable — using browser speech</>}
-      </div>
+      <VoiceStatusPill />
     </div>
   );
 }

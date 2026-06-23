@@ -155,6 +155,21 @@ async def hit_rate_limit(
     return False, 0
 
 
+async def peek_rate_count(redis: aioredis.Redis, key: str, window: int) -> int:
+    """Current count in the rolling window WITHOUT consuming a hit (for usage display)."""
+    now = time.time()
+    await redis.zremrangebyscore(key, 0, now - window)
+    return int(await redis.zcard(key))
+
+
+async def loop_usage(redis: aioredis.Redis, user_id: str) -> int:
+    return await peek_rate_count(redis, _rl_key("loops", user_id), WEEK_SECONDS)
+
+
+async def round_usage(redis: aioredis.Redis, user_id: str) -> int:
+    return await peek_rate_count(redis, _rl_key("rounds", user_id), DAY_SECONDS)
+
+
 async def check_loop_limit(redis: aioredis.Redis, user_id: str) -> tuple[bool, int]:
     return await hit_rate_limit(
         redis, _rl_key("loops", user_id), settings.RATE_LOOPS_PER_WEEK, WEEK_SECONDS

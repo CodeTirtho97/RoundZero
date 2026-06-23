@@ -49,5 +49,20 @@ class SessionListItem(BaseModel):
     total_score: float | None = None
     total_rounds: int
     completed_rounds: int
+    next_round_type: str | None = None
+    next_round_label: str | None = None
     created_at: datetime
     completed_at: datetime | None = None
+
+
+class RoundReadiness(BaseModel):
+    """Average performance on one round type across all of a user's completed rounds."""
+
+    type: str            # dsa / system_design / behavioral / ...
+    avg: float           # mean score normalised to 0-100
+    count: int           # how many completed rounds of this type back the average
+
+
+class DashboardStats(BaseModel):
+    # Sorted strongest-first so the client can pick the top (strength) and tail (focus area).
+    readiness: list[RoundReadiness]

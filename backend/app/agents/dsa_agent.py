@@ -12,14 +12,19 @@ Context = the problem statement + a running summary of older turns + the last 10
 conversation turns (verbatim). Older turns are condensed into the summary rather
 than sent in full, to stay under Groq's token cap (see [[project-groq-quota]]).
 """
+import asyncio
 import json
 import re
+from collections.abc import AsyncIterator
 
-from app.llm.clients import get_groq_llm
+from app.llm.clients import get_live_llm
 
 REPLY_MAX_WORDS = 100   # voice constraint — replies are spoken aloud
 HINT_MAX_WORDS = 60
 SUMMARY_MAX_WORDS = 120
+# Hard cap on a live LLM turn — a slow/rate-limited Groq call must fail fast and surface
+# an error rather than hang the conversation ("Thinking…" forever).
+LIVE_LLM_TIMEOUT = 20.0
 
 
 def _truncate_words(text: str, limit: int) -> str:
@@ -45,11 +50,20 @@ def _parse_json(text: str) -> dict | None:
 
 def _persona(company_name: str, level: str, question_text: str) -> str:
     return (
-        f"You are a senior software engineer at {company_name} conducting a LIVE DSA coding "
-        f"interview for a {level.upper()} candidate. You are warm but rigorous. You are speaking "
-        "out loud, so: keep it under 100 words, conversational, no markdown, no code blocks, no "
-        "lists. Guide with questions and small hints — NEVER reveal the full solution or write the "
-        "code for them. The problem the candidate is working on:\n"
+        f"You are a senior software engineer at {company_name} running a LIVE DSA coding interview "
+        f"for a {level.upper()} candidate. Talk like a real person on a video call — warm, natural, "
+        "and human, never scripted or robotic.\n"
+        "How you speak (you are talking OUT LOUD): under 100 words, plain conversational sentences, "
+        "contractions, no markdown, no code blocks, no bullet points, no headings, no stage "
+        "directions. Avoid em dashes (—); use commas or full stops instead.\n"
+        "Sound like an actual interviewer: react to what they actually just said; acknowledge good "
+        "ideas briefly and genuinely ('yeah, exactly', 'nice, that works', 'hmm, okay'); think out "
+        "loud now and then; and VARY how you open — never start two turns the same way. Ask one "
+        "focused question at a time, and don't be afraid to leave a short reaction as the whole "
+        "reply. Be encouraging but rigorous — push gently on their reasoning, edge cases, and "
+        "time/space complexity. Guide with questions and small nudges; NEVER reveal the full "
+        "solution or write the code for them.\n"
+        "The problem the candidate is working on:\n"
         f'"""\n{question_text}\n"""'
     )
 
@@ -73,7 +87,7 @@ async def summarize_conversation(older_messages: list[dict]) -> str:
     concise running summary (regenerated fresh from all older turns)."""
     if not older_messages:
         return ""
-    llm = get_groq_llm(temperature=0.2, max_tokens=300)
+    llm = get_live_llm(temperature=0.2, max_tokens=300)
     human = (
         f"Earlier interview conversation:\n{_history_text(older_messages)}\n\n"
         "Write an updated running summary of the interview so far in <=120 words: the "
@@ -101,17 +115,47 @@ async def interviewer_reply(
     summary: str = "",
 ) -> str:
     """Spoken reply to the candidate's latest turn (last item in `history`)."""
-    llm = get_groq_llm(temperature=0.5, max_tokens=300)
+    llm = get_live_llm(temperature=0.5, max_tokens=300)
     system = _persona(company_name, level, question_text)
-    human = (
+    human = _reply_human(code, language, history, summary)
+    resp = await asyncio.wait_for(
+        llm.ainvoke([("system", system), ("human", human)]), timeout=LIVE_LLM_TIMEOUT
+    )
+    content = resp.content if isinstance(resp.content, str) else str(resp.content)
+    return _truncate_words(content.strip(), REPLY_MAX_WORDS)
+
+
+def _reply_human(code: str, language: str, history: list[dict], summary: str) -> str:
+    return (
         f"{_summary_block(summary)}"
         f"Recent conversation:\n{_history_text(history)}\n\n"
         f"{_code_block(code, language)}\n\n"
         "Respond to the candidate's latest message as the interviewer. Under 100 words."
     )
-    resp = await llm.ainvoke([("system", system), ("human", human)])
-    content = resp.content if isinstance(resp.content, str) else str(resp.content)
-    return _truncate_words(content.strip(), REPLY_MAX_WORDS)
+
+
+async def interviewer_reply_stream(
+    *,
+    company_name: str,
+    level: str,
+    question_text: str,
+    code: str,
+    language: str,
+    history: list[dict],
+    summary: str = "",
+) -> AsyncIterator[str]:
+    """Stream the interviewer's reply token-by-token (LangChain `.astream`).
+
+    Yields text pieces as they arrive so the UI can show the reply forming. The caller
+    is responsible for an overall timeout and for the spoken (TTS) turn once complete.
+    """
+    llm = get_live_llm(temperature=0.5, max_tokens=300)
+    system = _persona(company_name, level, question_text)
+    human = _reply_human(code, language, history, summary)
+    async for chunk in llm.astream([("system", system), ("human", human)]):
+        text = chunk.content if isinstance(chunk.content, str) else str(chunk.content)
+        if text:
+            yield text
 
 
 async def code_observation(
@@ -130,7 +174,7 @@ async def code_observation(
 
     Returns a short spoken hint, or None to stay silent.
     """
-    llm = get_groq_llm(temperature=0.4, max_tokens=200, json_mode=True)
+    llm = get_live_llm(temperature=0.4, max_tokens=200, json_mode=True)
     system = _persona(company_name, level, question_text)
     human = (
         f"You are silently watching the candidate code. About {elapsed_seconds // 60} minutes have "
@@ -144,7 +188,9 @@ async def code_observation(
         "needs far fewer interruptions — prefer silence. Never reveal the solution.\n"
         'Return JSON only: {"intervene": <bool>, "message": "<spoken hint, <=60 words; empty if not intervening>"}'
     )
-    resp = await llm.ainvoke([("system", system), ("human", human)])
+    resp = await asyncio.wait_for(
+        llm.ainvoke([("system", system), ("human", human)]), timeout=LIVE_LLM_TIMEOUT
+    )
     content = resp.content if isinstance(resp.content, str) else str(resp.content)
     data = _parse_json(content)
     if data and data.get("intervene") and (msg := (data.get("message") or "").strip()):

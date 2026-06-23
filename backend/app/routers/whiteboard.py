@@ -1,1 +1,0 @@
-# POST /whiteboard/analyze

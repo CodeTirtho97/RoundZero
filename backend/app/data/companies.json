@@ -14,6 +14,9 @@
       "levels": {
         "sde1": {
           "title": "Software Engineer L3",
+          "ctc_inr": "₹40–55 LPA",
+          "ctc_usd": "$190k–230k",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Google weighs algorithms and data structures heavily.",
           "rounds": [
             {
               "order": 1,
@@ -103,6 +106,9 @@
         },
         "sde2": {
           "title": "Software Engineer L4",
+          "ctc_inr": "₹70–95 LPA",
+          "ctc_usd": "$280k–340k",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Google weighs algorithms and data structures heavily.",
           "rounds": [
             {
               "order": 1,
@@ -189,6 +195,9 @@
         },
         "sde3": {
           "title": "Software Engineer L5",
+          "ctc_inr": "₹1.3–1.9 Cr",
+          "ctc_usd": "$400k–500k",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Google weighs algorithms and data structures heavily.",
           "rounds": [
             {
               "order": 1,
@@ -273,6 +282,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "1998",
+        "hq": "Mountain View, US",
+        "employees": "~180k",
+        "domain": "Search, Ads, Cloud & AI"
       }
     },
     {
@@ -289,6 +304,9 @@
       "levels": {
         "sde1": {
           "title": "Software Development Engineer SDE-I (L4)",
+          "ctc_inr": "₹30–45 LPA",
+          "ctc_usd": "$160k–200k",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Amazon weighs leadership principles and practical coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -360,6 +378,9 @@
         },
         "sde2": {
           "title": "Software Development Engineer SDE-II (L5)",
+          "ctc_inr": "₹52–80 LPA",
+          "ctc_usd": "$250k–310k",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Amazon weighs leadership principles and practical coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -431,6 +452,9 @@
         },
         "sde3": {
           "title": "Software Development Engineer SDE-III (L6)",
+          "ctc_inr": "₹95 LPA–1.45 Cr",
+          "ctc_usd": "$380k–470k",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Amazon weighs leadership principles and practical coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -497,6 +521,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "1994",
+        "hq": "Seattle, US",
+        "employees": "~1.5M",
+        "domain": "E-commerce, AWS cloud & devices"
       }
     },
     {
@@ -513,6 +543,9 @@
       "levels": {
         "sde1": {
           "title": "Software Engineer SDE-I (63-64)",
+          "ctc_inr": "₹32–50 LPA",
+          "ctc_usd": "$165k–200k",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Microsoft weighs problem-solving and design heavily.",
           "rounds": [
             {
               "order": 1,
@@ -585,6 +618,9 @@
         },
         "sde2": {
           "title": "Software Engineer SDE-II (65-66)",
+          "ctc_inr": "₹58–88 LPA",
+          "ctc_usd": "$240k–300k",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Microsoft weighs problem-solving and design heavily.",
           "rounds": [
             {
               "order": 1,
@@ -657,6 +693,9 @@
         },
         "sde3": {
           "title": "Senior Software Engineer (67)",
+          "ctc_inr": "₹1.1–1.7 Cr",
+          "ctc_usd": "$340k–430k",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Microsoft weighs problem-solving and design heavily.",
           "rounds": [
             {
               "order": 1,
@@ -726,6 +765,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "1975",
+        "hq": "Redmond, US",
+        "employees": "~220k",
+        "domain": "Windows, Office, Azure & gaming"
       }
     },
     {
@@ -742,6 +787,9 @@
       "levels": {
         "sde1": {
           "title": "Software Engineer E3",
+          "ctc_inr": "₹42–62 LPA",
+          "ctc_usd": "$190k–240k",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Meta weighs algorithms and product thinking heavily.",
           "rounds": [
             {
               "order": 1,
@@ -813,6 +861,9 @@
         },
         "sde2": {
           "title": "Software Engineer E4",
+          "ctc_inr": "₹75 LPA–1.15 Cr",
+          "ctc_usd": "$290k–360k",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Meta weighs algorithms and product thinking heavily.",
           "rounds": [
             {
               "order": 1,
@@ -883,6 +934,9 @@
         },
         "sde3": {
           "title": "Software Engineer E5",
+          "ctc_inr": "₹1.6–2.4 Cr",
+          "ctc_usd": "$430k–540k",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Meta weighs algorithms and product thinking heavily.",
           "rounds": [
             {
               "order": 1,
@@ -950,6 +1004,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "2004",
+        "hq": "Menlo Park, US",
+        "employees": "~67k",
+        "domain": "Facebook, Instagram, WhatsApp & AR/VR"
       }
     },
     {
@@ -966,6 +1026,9 @@
       "levels": {
         "sde1": {
           "title": "Software Engineer ICT2",
+          "ctc_inr": "₹35–55 LPA",
+          "ctc_usd": "$185k–230k",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Apple weighs attention to detail and algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1052,6 +1115,9 @@
         },
         "sde2": {
           "title": "Software Engineer ICT3",
+          "ctc_inr": "₹62–95 LPA",
+          "ctc_usd": "$270k–340k",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Apple weighs attention to detail and algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1136,6 +1202,9 @@
         },
         "sde3": {
           "title": "Senior Software Engineer ICT4",
+          "ctc_inr": "₹1.15–1.75 Cr",
+          "ctc_usd": "$390k–490k",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Apple weighs attention to detail and algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1215,6 +1284,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "1976",
+        "hq": "Cupertino, US",
+        "employees": "~160k",
+        "domain": "iPhone, Mac, services & silicon"
       }
     },
     {
@@ -1231,6 +1306,9 @@
       "levels": {
         "sde1": {
           "title": "Software Engineer L4",
+          "ctc_inr": "₹80 LPA–1.2 Cr",
+          "ctc_usd": "$300k–400k",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Netflix weighs systems thinking and culture fit heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1289,6 +1367,9 @@
         },
         "sde2": {
           "title": "Senior Software Engineer L5",
+          "ctc_inr": "₹1.4–2.1 Cr",
+          "ctc_usd": "$450k–600k",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Netflix weighs systems thinking and culture fit heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1347,6 +1428,9 @@
         },
         "sde3": {
           "title": "Staff Software Engineer L6",
+          "ctc_inr": "₹2.2–3.5 Cr",
+          "ctc_usd": "$650k–900k",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Netflix weighs systems thinking and culture fit heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1402,6 +1486,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "1997",
+        "hq": "Los Gatos, US",
+        "employees": "~14k",
+        "domain": "Streaming video & original content"
       }
     },
     {
@@ -1418,6 +1508,9 @@
       "levels": {
         "sde1": {
           "title": "Software Engineer I",
+          "ctc_inr": "₹35–55 LPA",
+          "ctc_usd": "$190k–240k",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Uber weighs real-time systems and geo-spatial algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1488,6 +1581,9 @@
         },
         "sde2": {
           "title": "Software Engineer II",
+          "ctc_inr": "₹70 LPA–1.1 Cr",
+          "ctc_usd": "$300k–370k",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Uber weighs real-time systems and geo-spatial algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1558,6 +1654,9 @@
         },
         "sde3": {
           "title": "Senior Software Engineer",
+          "ctc_inr": "₹1.25–1.85 Cr",
+          "ctc_usd": "$440k–550k",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Uber weighs real-time systems and geo-spatial algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1621,6 +1720,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "2009",
+        "hq": "San Francisco, US",
+        "employees": "~30k",
+        "domain": "Ride-hailing, delivery & logistics"
       }
     },
     {
@@ -1637,6 +1742,9 @@
       "levels": {
         "sde1": {
           "title": "Software Engineer L2",
+          "ctc_inr": "₹42–65 LPA",
+          "ctc_usd": "$210k–260k",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Stripe weighs API design and distributed payments heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1709,6 +1817,9 @@
         },
         "sde2": {
           "title": "Software Engineer L3",
+          "ctc_inr": "₹90 LPA–1.4 Cr",
+          "ctc_usd": "$300k–370k",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Stripe weighs API design and distributed payments heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1777,6 +1888,9 @@
         },
         "sde3": {
           "title": "Senior Software Engineer L4",
+          "ctc_inr": "₹1.6–2.4 Cr",
+          "ctc_usd": "$430k–540k",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Stripe weighs API design and distributed payments heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1842,6 +1956,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "2010",
+        "hq": "South San Francisco, US",
+        "employees": "~8k",
+        "domain": "Online payments & fintech infra"
       }
     },
     {
@@ -1858,6 +1978,9 @@
       "levels": {
         "sde1": {
           "title": "Software Engineer",
+          "ctc_inr": "₹35–55 LPA",
+          "ctc_usd": "$190k–240k",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. LinkedIn weighs graph algorithms and professional network systems heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1929,6 +2052,9 @@
         },
         "sde2": {
           "title": "Senior Software Engineer",
+          "ctc_inr": "₹68 LPA–1.05 Cr",
+          "ctc_usd": "$290k–360k",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. LinkedIn weighs graph algorithms and professional network systems heavily.",
           "rounds": [
             {
               "order": 1,
@@ -1996,6 +2122,9 @@
         },
         "sde3": {
           "title": "Staff Software Engineer",
+          "ctc_inr": "₹1.2–1.8 Cr",
+          "ctc_usd": "$430k–540k",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. LinkedIn weighs graph algorithms and professional network systems heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2062,6 +2191,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "2003",
+        "hq": "Sunnyvale, US",
+        "employees": "~20k",
+        "domain": "Professional network & hiring"
       }
     },
     {
@@ -2078,6 +2213,9 @@
       "levels": {
         "sde1": {
           "title": "Analyst, Software Engineer",
+          "ctc_inr": "₹26–40 LPA",
+          "ctc_usd": "$150k–190k",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Goldman Sachs weighs low-latency systems and algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2170,6 +2308,9 @@
         },
         "sde2": {
           "title": "Associate, Software Engineer",
+          "ctc_inr": "₹46–72 LPA",
+          "ctc_usd": "$230k–300k",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Goldman Sachs weighs low-latency systems and algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2262,6 +2403,9 @@
         },
         "sde3": {
           "title": "Vice President, Software Engineer",
+          "ctc_inr": "₹82 LPA–1.3 Cr",
+          "ctc_usd": "$340k–450k",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Goldman Sachs weighs low-latency systems and algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2352,6 +2496,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "1869",
+        "hq": "New York, US",
+        "employees": "~45k",
+        "domain": "Investment banking & finance"
       }
     },
     {
@@ -2368,6 +2518,8 @@
       "levels": {
         "sde1": {
           "title": "SDE-1",
+          "ctc_inr": "₹25–34 LPA",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Flipkart weighs e-commerce scale and machine coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2461,6 +2613,8 @@
         },
         "sde2": {
           "title": "SDE-2",
+          "ctc_inr": "₹42–58 LPA",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Flipkart weighs e-commerce scale and machine coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2554,6 +2708,8 @@
         },
         "sde3": {
           "title": "SDE-3",
+          "ctc_inr": "₹70–95 LPA",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Flipkart weighs e-commerce scale and machine coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2645,6 +2801,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "2007",
+        "hq": "Bengaluru, India",
+        "employees": "~22k",
+        "domain": "India e-commerce marketplace"
       }
     },
     {
@@ -2661,6 +2823,8 @@
       "levels": {
         "sde1": {
           "title": "SDE-1",
+          "ctc_inr": "₹22–30 LPA",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Razorpay weighs payments and API design heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2739,6 +2903,8 @@
         },
         "sde2": {
           "title": "SDE-2",
+          "ctc_inr": "₹36–52 LPA",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Razorpay weighs payments and API design heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2817,6 +2983,8 @@
         },
         "sde3": {
           "title": "SDE-3",
+          "ctc_inr": "₹60–88 LPA",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Razorpay weighs payments and API design heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2893,6 +3061,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "2014",
+        "hq": "Bengaluru, India",
+        "employees": "~3k",
+        "domain": "Payments & business banking"
       }
     },
     {
@@ -2909,6 +3083,8 @@
       "levels": {
         "sde1": {
           "title": "SDE-1",
+          "ctc_inr": "₹22–32 LPA",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Swiggy weighs real-time logistics and practical coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -2987,6 +3163,8 @@
         },
         "sde2": {
           "title": "SDE-2",
+          "ctc_inr": "₹38–55 LPA",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Swiggy weighs real-time logistics and practical coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -3065,6 +3243,8 @@
         },
         "sde3": {
           "title": "SDE-3",
+          "ctc_inr": "₹65–92 LPA",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Swiggy weighs real-time logistics and practical coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -3141,6 +3321,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "2014",
+        "hq": "Bengaluru, India",
+        "employees": "~6k",
+        "domain": "Food delivery & quick commerce"
       }
     },
     {
@@ -3157,6 +3343,8 @@
       "levels": {
         "sde1": {
           "title": "SDE-1",
+          "ctc_inr": "₹20–28 LPA",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. Zomato weighs food-tech scale and algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -3249,6 +3437,8 @@
         },
         "sde2": {
           "title": "SDE-2",
+          "ctc_inr": "₹35–50 LPA",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. Zomato weighs food-tech scale and algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -3341,6 +3531,8 @@
         },
         "sde3": {
           "title": "SDE-3",
+          "ctc_inr": "₹60–85 LPA",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. Zomato weighs food-tech scale and algorithms heavily.",
           "rounds": [
             {
               "order": 1,
@@ -3431,6 +3623,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "2008",
+        "hq": "Gurugram, India",
+        "employees": "~5k",
+        "domain": "Food delivery & restaurant discovery"
       }
     },
     {
@@ -3447,6 +3645,8 @@
       "levels": {
         "sde1": {
           "title": "SDE-1",
+          "ctc_inr": "₹28–40 LPA",
+          "expectations": "Solid fundamentals — clean data structures & algorithms, basic design, and clear communication. Guided where needed. CRED weighs product engineering and machine coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -3511,6 +3711,8 @@
         },
         "sde2": {
           "title": "SDE-2",
+          "ctc_inr": "₹48–68 LPA",
+          "expectations": "Independent execution — confident DSA, real system design, feature ownership, and trade-off reasoning. CRED weighs product engineering and machine coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -3575,6 +3777,8 @@
         },
         "sde3": {
           "title": "SDE-3",
+          "ctc_inr": "₹85 LPA–1.2 Cr",
+          "expectations": "Technical leadership — handling ambiguity, architecture at scale, mentoring, and cross-team impact. CRED weighs product engineering and machine coding heavily.",
           "rounds": [
             {
               "order": 1,
@@ -3637,6 +3841,12 @@
             }
           ]
         }
+      },
+      "about": {
+        "founded": "2018",
+        "hq": "Bengaluru, India",
+        "employees": "~1k",
+        "domain": "Credit-card payments & fintech"
       }
     }
   ]

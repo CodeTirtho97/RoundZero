@@ -10,6 +10,7 @@ from app.routers.code import router as code_router
 from app.routers.companies import router as companies_router
 from app.routers.interviews import router as interviews_router
 from app.routers.rounds import router as rounds_router
+from app.routers.scores import router as scores_router
 from app.routers.setup import router as setup_router
 from app.routers.voice import router as voice_router
 
@@ -38,6 +39,7 @@ app.include_router(interviews_router)
 app.include_router(rounds_router)
 app.include_router(code_router)
 app.include_router(voice_router)
+app.include_router(scores_router)
 
 
 @app.get("/health")

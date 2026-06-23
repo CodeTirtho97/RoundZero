@@ -17,7 +17,15 @@ from app.core.security import get_current_user
 from app.data.loader import get_company, get_rounds
 from app.db.models import InterviewSession, Resume, Round, User
 from app.db.session import get_session
-from app.schemas.session import SessionCreateRequest, SessionListItem, SessionOut, RoundOut
+from app.schemas.resume import ParsedResume
+from app.schemas.session import (
+    DashboardStats,
+    RoundOut,
+    RoundReadiness,
+    SessionCreateRequest,
+    SessionListItem,
+    SessionOut,
+)
 
 import redis.asyncio as aioredis
 
@@ -63,6 +71,21 @@ async def _get_session_or_404(
 
 # ── endpoints ─────────────────────────────────────────────────────────────────
 
+@router.get("/{session_id}/resume", response_model=ParsedResume)
+async def get_session_resume(
+    session_id: uuid.UUID,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_session)],
+):
+    """The parsed resume attached to this session — shown in the Technical + Resume round."""
+    session = await _get_session_or_404(session_id, current_user, db)
+    if not session.resume_id:
+        raise HTTPException(status_code=404, detail="No resume attached to this session")
+    resume = await db.get(Resume, session.resume_id)
+    if not resume:
+        raise HTTPException(status_code=404, detail="Resume not found")
+    return ParsedResume.model_validate(resume.parsed_data)
+
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=SessionOut)
 async def create_session(
     body: SessionCreateRequest,
@@ -89,16 +112,17 @@ async def create_session(
             raise HTTPException(status_code=404, detail="Resume not found")
 
     # Rate limit: full interview loops per week
-    limited, retry_after = await check_loop_limit(redis, str(current_user.id))
-    if limited:
-        raise HTTPException(
-            status_code=429,
-            detail=(
-                f"Weekly interview limit reached ({settings.RATE_LOOPS_PER_WEEK} loops/week). "
-                f"Try again in ~{format_retry(retry_after)}."
-            ),
-            headers={"Retry-After": str(retry_after)},
-        )
+    if settings.enforce_rate_limits:
+        limited, retry_after = await check_loop_limit(redis, str(current_user.id))
+        if limited:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Weekly interview limit reached ({settings.RATE_LOOPS_PER_WEEK} loops/week). "
+                    f"Try again in ~{format_retry(retry_after)}."
+                ),
+                headers={"Retry-After": str(retry_after)},
+            )
 
     # Create session row
     session = InterviewSession(
@@ -186,6 +210,11 @@ async def list_sessions(
         )
         rounds = rounds_result.scalars().all()
         completed = sum(1 for r in rounds if r.status == "completed")
+        nxt = next(
+            (r for r in sorted(rounds, key=lambda r: r.round_order)
+             if r.status not in ("completed", "skipped")),
+            None,
+        )
 
         items.append(
             SessionListItem(
@@ -198,11 +227,44 @@ async def list_sessions(
                 total_score=s.total_score,
                 total_rounds=len(rounds),
                 completed_rounds=completed,
+                next_round_type=nxt.type if nxt else None,
+                next_round_label=nxt.label if nxt else None,
                 created_at=s.created_at,
                 completed_at=s.completed_at,
             )
         )
     return items
+
+
+@router.get("/stats", response_model=DashboardStats)
+async def session_stats(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_session)],
+):
+    """Per-round-type readiness: the user's average score on each round type they've
+    actually finished, normalised to 0-100 and sorted strongest-first. Powers the
+    dashboard's "strongest vs. focus area" insight — declared before /{session_id}
+    so the literal path isn't captured by the UUID route."""
+    rows = await db.execute(
+        select(Round.type, Round.score, Round.max_score)
+        .join(InterviewSession, Round.session_id == InterviewSession.id)
+        .where(InterviewSession.user_id == current_user.id)
+        .where(Round.status == "completed")
+        .where(Round.score.is_not(None))
+    )
+
+    by_type: dict[str, list[float]] = {}
+    for rtype, score, max_score in rows.all():
+        if not max_score:
+            continue
+        by_type.setdefault(rtype, []).append(score / max_score * 100)
+
+    readiness = [
+        RoundReadiness(type=t, avg=round(sum(v) / len(v), 1), count=len(v))
+        for t, v in by_type.items()
+    ]
+    readiness.sort(key=lambda r: r.avg, reverse=True)
+    return DashboardStats(readiness=readiness)
 
 
 @router.get("/{session_id}", response_model=SessionOut)

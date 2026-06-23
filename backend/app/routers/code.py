@@ -24,6 +24,7 @@ from app.routers.rounds import (
     _get_round,
     _get_session,
     _now,
+    submit_gate_remaining,
 )
 from app.schemas.round import RunRequest, RunResponse, SubmitRequest, SubmitResponse
 from app.services import judge0
@@ -102,6 +103,15 @@ async def submit_code(
     question = await db.get(QuestionBank, rnd.question_id)
     if not question or not question.test_cases:
         raise HTTPException(status_code=409, detail="Assigned question has no test cases.")
+
+    # exam-mode gate: OA submit finalizes the round, so block early submits
+    if rnd.type == "oa":
+        remaining = await submit_gate_remaining(redis, round_id)
+        if remaining > 0:
+            raise HTTPException(
+                status_code=409,
+                detail=f"You can submit in ~{remaining // 60}m {remaining % 60}s.",
+            )
 
     try:
         report = await oa.grade_submission(question, body.language, body.code)
