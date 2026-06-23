@@ -4,6 +4,9 @@
 
 ### The mock interview that talks back.
 
+<img width="1477" height="667" alt="image" src="https://github.com/user-attachments/assets/b5d53224-82d6-46f7-8336-5ea791d3829f" />
+
+
 Pick a company. Pick a level. Then sit through a *real* multi-round loop — coding, system
 design, machine coding, and **live voice conversations** with an AI interviewer that thinks
 like that company — and walk away with a recruiter-grade scorecard telling you exactly where
