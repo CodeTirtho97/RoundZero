@@ -1,4 +1,8 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+import json
+from typing import Annotated
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -55,7 +59,10 @@ class Settings(BaseSettings):
     JWT_EXPIRE_MINUTES: int = 10080  # 7 days
 
     # App
-    ALLOWED_ORIGINS: list[str] = ["http://localhost:5173"]
+    # NoDecode: skip pydantic-settings' automatic json.loads so the validator below
+    # can accept a JSON array, a comma-separated list, OR a single bare origin from
+    # an env var — a plain "https://app.vercel.app" must not crash startup.
+    ALLOWED_ORIGINS: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     MAX_CONCURRENT_AGENTS: int = 10
     SENTRY_DSN: str = ""
 
@@ -63,6 +70,19 @@ class Settings(BaseSettings):
     LANGCHAIN_TRACING_V2: bool = False
     LANGCHAIN_API_KEY: str = ""
     LANGCHAIN_PROJECT: str = "roundzero"
+
+    @field_validator("ALLOWED_ORIGINS", mode="before")
+    @classmethod
+    def _parse_allowed_origins(cls, v):
+        """Accept ["a","b"] (JSON), "a,b" (comma-separated), or a single bare origin."""
+        if isinstance(v, str):
+            s = v.strip()
+            if not s:
+                return []
+            if s.startswith("["):
+                return json.loads(s)
+            return [o.strip() for o in s.split(",") if o.strip()]
+        return v
 
     # ── environment-derived behaviour (strict in prod, relaxed in dev) ──────────
     @property
