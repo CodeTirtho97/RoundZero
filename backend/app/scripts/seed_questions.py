@@ -49,7 +49,13 @@ from app.agents.question_generator import (
     generator_for,
 )
 from app.config import settings
-from app.data.loader import get_company, list_company_ids, resolve_pattern
+from app.data.loader import (
+    get_company,
+    list_company_ids,
+    resolve_competency,
+    resolve_pattern,
+    resolve_system_design_focus,
+)
 from app.db.models import QuestionBank
 from app.db.session import AsyncSessionLocal
 from app.services import judge0
@@ -58,8 +64,8 @@ CODING_ROUND_TYPES = {"dsa", "oa"}
 
 
 def _is_daily_cap(msg: str) -> bool:
-    """A Groq 429 is fatal only when it's the per-DAY token budget (TPD). The per-minute
-    (TPM) throttle is transient — we wait it out instead of stopping the run."""
+    """A 429 is fatal only when it's the per-DAY budget (Groq TPD). The per-minute
+    throttle (Groq TPM) is transient — we wait it out instead of stopping the run."""
     m = msg.lower()
     return "per day" in m or "tpd" in m
 
@@ -130,7 +136,16 @@ def _collect_open_slots(
                 if rnd["type"] != target_type:
                     continue
                 for focus in rnd.get("focus", []) or [""]:
-                    key = (rnd["difficulty"], focus) if shared else (cid, rnd["difficulty"], focus)
+                    # Behavioral focuses are phrased a dozen different ways per competency
+                    # across companies. In the SHARED pool collapse them onto a canonical
+                    # competency so the pool dedups to ~a dozen competencies instead of ~100
+                    # raw strings; per-company seeding keeps the raw focus (company flavour).
+                    slot_focus = focus
+                    if shared and target_type == "behavioral" and focus:
+                        slot_focus = resolve_competency(focus)["label"]
+                    elif shared and target_type == "system_design" and focus:
+                        slot_focus = resolve_system_design_focus(focus)
+                    key = (rnd["difficulty"], slot_focus) if shared else (cid, rnd["difficulty"], slot_focus)
                     if key in seen:
                         continue
                     seen.add(key)
@@ -139,7 +154,7 @@ def _collect_open_slots(
                             "company_id": None if shared else cid,
                             "level": level,
                             "difficulty": rnd["difficulty"],
-                            "focus": focus,
+                            "focus": slot_focus,
                         }
                     )
     return slots
@@ -256,11 +271,41 @@ def _build_coding_targets(company_ids: list[str], levels: set[str] | None, share
     return {k: _weighted_target(v, fmin, fmax) for k, v in freq.items()}
 
 
+# Per-type depth for OPEN/build slots: how many prompts to generate per (difficulty, focus).
+# Flat per type (coding is frequency-weighted instead). The right depth depends on where a
+# type's variety comes from:
+#   - behavioral focuses are normalized to ~12 canonical competencies in the shared pool
+#     (resolve_competency), so breadth alone is thin — 2 per competency gives variety.
+#   - hr / hiring_manager have FEW focuses, so within-focus depth is the only variety knob.
+#   - system_design / machine_coding prompts are individually rich; a couple per focus is plenty.
+# An explicit --per-slot overrides every type (kept for one-off runs and tests).
+_OPEN_PER_SLOT = {
+    "behavioral": 2,
+    "hr": 3,
+    "hiring_manager": 3,
+    "system_design": 2,
+    "machine_coding": 2,
+}
+_OPEN_PER_SLOT_DEFAULT = 2
+
+
+def _open_depth(target_type: str, args: argparse.Namespace) -> int:
+    """Per-slot depth for an open/build type: an explicit --per-slot wins, else the per-type default."""
+    if args.per_slot is not None:
+        return args.per_slot
+    return _OPEN_PER_SLOT.get(target_type, _OPEN_PER_SLOT_DEFAULT)
+
+
+def _open_label(args: argparse.Namespace) -> str:
+    """How the open-type depth is described in run headers."""
+    return f"{args.per_slot}/slot (--per-slot override)" if args.per_slot is not None else "per-type depth"
+
+
 def _slot_target(slot: dict, target_type: str, args: argparse.Namespace, coding_targets: dict[tuple, int]) -> int:
     """The number of questions wanted for one slot: frequency-weighted for coding,
-    flat --per-slot for open/build types (whose focuses aren't a fixed pattern set)."""
+    per-type depth for open/build types (whose focuses aren't a fixed pattern set)."""
     if target_type in NONCODING_ROUND_TYPES:
-        return args.per_slot
+        return _open_depth(target_type, args)
     pid = resolve_pattern(slot["focus"])["id"]
     key = (slot["difficulty"], pid) if args.shared else (slot["company_id"], slot["difficulty"], pid)
     return coding_targets.get(key, _TARGET_FLOOR)
@@ -295,9 +340,15 @@ async def _seed_type(
     )
     if args.limit:
         slots = slots[: args.limit]
-    cap = _cap_for(target_type, args.cap)
+    if is_noncoding and args.cap is None:
+        # Self-sizing: cover every focus to its per-type depth and no further. A flat cap
+        # below slots×depth would truncate coverage order-dependently — the tail of the slot
+        # list starves — so derive the ceiling from the actual slot count instead.
+        cap = len(slots) * _open_depth(target_type, args)
+    else:
+        cap = _cap_for(target_type, args.cap)
     cap_label = "∞" if cap == float("inf") else int(cap)
-    per_slot_label = f"{args.per_slot}" if is_noncoding else f"weighted {_TARGET_FLOOR}-{_TARGET_CAP}"
+    per_slot_label = f"{_open_depth(target_type, args)}" if is_noncoding else f"weighted {_TARGET_FLOOR}-{_TARGET_CAP}"
     print(f"\n=== type='{target_type}' | {len(slots)} slots | {per_slot_label}/slot | cap={cap_label}/scope ===")
 
     gen = generator_for(target_type)
@@ -416,7 +467,7 @@ async def _coverage_report(args: argparse.Namespace, company_ids: list[str], lev
     fill: list[str] = []
     over_types: list[str] = []
     print(f"Coverage report | types={types} | coding targets weighted {_TARGET_FLOOR}-{_TARGET_CAP} "
-          f"by topic frequency, open={args.per_slot}/slot | "
+          f"by topic frequency, open={_open_label(args)} | "
           f"scope={'shared pool' if args.shared else 'per-company'} (no LLM calls)")
     async with AsyncSessionLocal() as session:
         for target_type in types:
@@ -518,8 +569,8 @@ async def run(args: argparse.Namespace) -> int:
         return 1
 
     coding_targets = _build_coding_targets(company_ids, levels, args.shared)
-    print(f"Seeding types={types} | coding targets weighted {_TARGET_FLOOR}-{_TARGET_CAP}, "
-          f"open={args.per_slot}/slot | dry_run={args.dry_run}")
+    print(f"Seeding types={types} | provider=groq | coding targets weighted "
+          f"{_TARGET_FLOOR}-{_TARGET_CAP}, open={_open_label(args)} | dry_run={args.dry_run}")
 
     totals = {"generated": 0, "inserted": 0, "skipped": 0, "failed": 0, "slots_skipped": 0}
     quota_hit = False
@@ -550,8 +601,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="round type to seed: coding (dsa/oa), machine_coding (build spec), open "
                    "(system_design/behavioral/hiring_manager/hr), or 'all' to seed every type present "
                    "in the targeted loop(s)")
-    p.add_argument("--per-slot", type=int, default=2,
-                   help="questions per slot for OPEN/build types (system_design/behavioral/…). "
+    _depth_help = ", ".join(f"{t}={n}" for t, n in _OPEN_PER_SLOT.items())
+    p.add_argument("--per-slot", type=int, default=None,
+                   help="OVERRIDE questions per slot for OPEN/build types; applies to ALL types for "
+                   f"the run. Omit to use the per-type defaults ({_depth_help}, else {_OPEN_PER_SLOT_DEFAULT}). "
                    "Coding types (dsa/oa) ignore this — their per-topic target is frequency-weighted "
                    f"in [{_TARGET_FLOOR}, {_TARGET_CAP}] from how often each topic is asked across companies.")
     _caps_help = ", ".join(f"{t}={c}" for t, c in _DEFAULT_CAPS.items())

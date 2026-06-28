@@ -1,0 +1,33 @@
+{
+  "_comment": "LIGHT synonym dedup for system_design round focuses. Unlike behavioral (which collapses everything onto ~12 canonical competencies), system_design focuses are mostly GENUINE distinct domains (fraud detection, ledger systems, news feed, ...) that we want to keep separate. This file only merges the handful of obvious near-duplicate phrasings of the SAME domain. resolve_system_design_focus() matches a raw focus by EXACT alias only (no substring matching, so distinct domains are never over-merged) and otherwise returns the raw focus unchanged. Applied only in the SHARED pool; per-company seeding keeps the raw focus. Add a cluster here to merge more dupes; aliases are matched case-insensitively.",
+  "synonyms": [
+    {
+      "canonical": "real-time tracking",
+      "aliases": ["real-time tracking", "real-time order tracking", "real-time location tracking"]
+    },
+    {
+      "canonical": "geo-distributed data",
+      "aliases": ["geo-distributed data", "geo-partitioned data", "geo-partitioned databases"]
+    },
+    {
+      "canonical": "webhook delivery",
+      "aliases": ["webhook delivery", "webhook systems"]
+    },
+    {
+      "canonical": "idempotency",
+      "aliases": ["idempotency", "idempotency at scale"]
+    },
+    {
+      "canonical": "content delivery (CDN)",
+      "aliases": ["content delivery", "CDN", "CDN concepts"]
+    },
+    {
+      "canonical": "API design",
+      "aliases": ["API design", "API design principles"]
+    },
+    {
+      "canonical": "notifications at scale",
+      "aliases": ["notifications", "notifications at scale"]
+    }
+  ]
+}

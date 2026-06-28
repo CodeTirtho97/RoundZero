@@ -75,6 +75,21 @@ def get_gemini_llm(*, temperature: float = 0.4, max_tokens: int | None = None):
     )
 
 
+def get_generation_llm(
+    *,
+    temperature: float = 0.4,
+    json_mode: bool = False,
+    model: str | None = None,
+):
+    """LLM for OFFLINE question-bank seeding and live question generation.
+
+    Groq only. (A Gemini provider option used to exist for bulk seeding off a separate
+    quota, but Gemini generation was unreliable, so generation is Groq-exclusive; the live
+    CONVERSATION path keeps its own Gemini fallback in get_live_llm.)
+    """
+    return get_groq_llm(temperature=temperature, json_mode=json_mode, model=model)
+
+
 def get_live_llm(
     *,
     temperature: float = 0.4,

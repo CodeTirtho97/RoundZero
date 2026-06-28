@@ -1,0 +1,65 @@
+{
+  "_comment": "Canonical behavioral competencies. Companies phrase the same competency many different ways ('cross-team impact', 'org-wide influence', 'working across teams', ...). resolve_competency() collapses a raw round focus onto one of these so the SHARED behavioral pool dedups to ~a dozen competencies instead of ~100 raw strings. Per-company seeding still uses the raw focus, preserving each company's framing. Matching mirrors resolve_pattern: exact alias first, then substring either direction; an unmatched focus becomes its own competency rather than being mis-bucketed. Edit aliases here to retune the collapse without touching code.",
+  "competencies": [
+    {
+      "id": "ownership",
+      "label": "Ownership & Accountability",
+      "aliases": ["ownership", "ownership at org level", "problem-solving ownership", "operating with autonomy", "execution", "driving decisions", "judgment", "difficult trade-off decisions"]
+    },
+    {
+      "id": "customer-focus",
+      "label": "Customer & User Focus",
+      "aliases": ["customer obsession", "customer focus", "client focus", "user impact", "user focus", "user-first mindset", "user advocacy", "members first"]
+    },
+    {
+      "id": "collaboration",
+      "label": "Collaboration & Teamwork",
+      "aliases": ["collaboration", "teamwork", "cross-team collaboration", "cross-functional collaboration", "working across teams", "building trust", "relationships matter", "earn trust"]
+    },
+    {
+      "id": "cross-team-influence",
+      "label": "Cross-Team & Org Influence",
+      "aliases": ["cross-team impact", "cross-team work", "cross-team influence", "cross-functional influence", "cross-org influence", "org-wide impact", "org-wide influence", "organizational influence", "org influence", "influence and alignment", "influence without authority", "impact without authority", "setting direction without mandate", "context not control"]
+    },
+    {
+      "id": "bias-for-action",
+      "label": "Bias for Action & Delivery",
+      "aliases": ["bias for action", "move fast", "driving impact", "driving change", "impact", "frugality"]
+    },
+    {
+      "id": "high-standards",
+      "label": "Quality & High Standards",
+      "aliases": ["attention to detail", "thoroughness", "quality standards", "craft standards", "craftsmanship", "raising engineering standards", "risk awareness", "product-engineering alignment"]
+    },
+    {
+      "id": "technical-direction",
+      "label": "Technical Vision & Direction",
+      "aliases": ["technical vision", "technical strategy", "technical leadership", "technical decisions", "technical depth", "technical influence", "setting technical direction", "setting long-term technical direction", "setting direction"]
+    },
+    {
+      "id": "integrity-candor",
+      "label": "Integrity, Candor & Backbone",
+      "aliases": ["integrity", "candor", "honest feedback", "have backbone", "courage", "selflessness", "conflict resolution"]
+    },
+    {
+      "id": "adaptability-growth",
+      "label": "Adaptability & Growth Mindset",
+      "aliases": ["adaptability", "growth mindset", "handling ambiguity", "ambiguity handling", "curiosity", "learning from failure"]
+    },
+    {
+      "id": "strategic-thinking",
+      "label": "Strategic & Long-Term Thinking",
+      "aliases": ["think big", "strategic thinking", "strategic impact", "long-term thinking", "bold thinking", "inspiration"]
+    },
+    {
+      "id": "people-development",
+      "label": "People Development & Culture",
+      "aliases": ["hire and develop the best", "people development", "mentoring", "mentoring culture", "talent density", "keeper test perspective", "team building", "building high-performing teams", "hiring bar", "culture building", "culture contribution"]
+    },
+    {
+      "id": "innovation",
+      "label": "Innovation",
+      "aliases": ["innovation"]
+    }
+  ]
+}

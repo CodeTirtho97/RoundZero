@@ -17,7 +17,9 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "llama-3.3-70b-versatile"  # reasoning model for offline agents (gen, scoring)
     # Live conversation (DSA interviewer) uses a faster, higher-free-tier-quota model so it
     # stays responsive and doesn't exhaust the 70B daily token budget. Override via env.
-    GROQ_LIVE_MODEL: str = "llama-3.1-8b-instant"
+    # Was llama-3.1-8b-instant (Groq deprecated it; decommission 2026-08-16). Replaced with
+    # Llama 4 Scout — a plain (non-reasoning) MoE instruct model, so latency stays low for voice.
+    GROQ_LIVE_MODEL: str = "meta-llama/llama-4-scout-17b-16e-instruct"
     GENERATION_TEMPERATURE: float = 0.7  # question generator — some variety, still grounded
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"  # used for vision (resume parsing, whiteboard)

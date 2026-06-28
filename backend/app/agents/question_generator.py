@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator, model_v
 
 from app.config import settings
 from app.data.loader import get_company, resolve_pattern
-from app.llm.clients import get_groq_llm
+from app.llm.clients import get_generation_llm
 from app.services import judge0
 
 try:  # groq ships with langchain-groq; guard so the module imports even if absent
@@ -36,7 +36,8 @@ except ImportError:  # pragma: no cover
 
 
 class QuotaExhaustedError(RuntimeError):
-    """Groq returned 429 — daily/rate token budget is spent. Caller should stop."""
+    """The LLM provider returned 429 — daily/rate budget is spent. Caller should stop.
+    Raised for Groq and (via _invoke_llm's generic mapping) Gemini quota errors alike."""
 
 REFERENCE_LANGUAGE = "python"  # reference solutions are always Python (reliable stdin/stdout)
 
@@ -374,6 +375,16 @@ async def _invoke_llm(llm, system: str, prompt: str) -> str:
             if failed:
                 return failed
         raise
+    except Exception as e:
+        # Safety net for when the typed Groq exceptions aren't importable (the groq
+        # package's optional import guard): normalise any rate-limit / quota-shaped error
+        # to QuotaExhaustedError so the seeder's wait-or-stop handling applies. Anything
+        # else propagates unchanged.
+        msg = str(e).lower()
+        if any(s in msg for s in ("429", "resource_exhausted", "resourceexhausted",
+                                  "quota", "rate limit", "ratelimit", "too many requests")):
+            raise QuotaExhaustedError(str(e)) from e
+        raise
 
 
 # ── validation ──────────────────────────────────────────────────────────────
@@ -512,7 +523,7 @@ async def generate_question(
     # Entropy is fixed once per problem so the validation-retry loop keeps fixing
     # the SAME problem rather than rolling a new one each attempt.
     variation = _Variation.sample(difficulty, rng)
-    llm = get_groq_llm(temperature=settings.GENERATION_TEMPERATURE, json_mode=True)
+    llm = get_generation_llm(temperature=settings.GENERATION_TEMPERATURE, json_mode=True)
 
     failures: list[str] = []
     feedback: str | None = None
@@ -604,6 +615,48 @@ _OPEN_GUIDE = {
     "hr": "an HR question about role logistics, compensation expectations, and culture fit.",
 }
 
+# Per-round-type framing angles sampled once per prompt so two questions on the SAME
+# (company, difficulty, focus) slot diverge in intent and wording instead of collapsing
+# to the same generic question (and the same dedup-colliding title). This is the open-round
+# analogue of the coding generator's _SCENARIO_ANGLES.
+_OPEN_ANGLES = {
+    "hr": [
+        "frame it around a concrete logistics wrinkle (a competing offer, a counteroffer, an unusual notice period)",
+        "tactfully probe a potential concern (an employment gap, frequent job changes, a title/level mismatch)",
+        "pose a specific hypothetical (relocation to a named office, a hybrid or on-call expectation, a start-date crunch)",
+        "open warmly to build rapport, then ease into the logistics",
+        "be direct and screening-oriented, surfacing a possible deal-breaker early",
+        "center it on how the candidate weighs an offer (comp vs growth vs team vs mission)",
+    ],
+    "hiring_manager": [
+        "dig into the measurable IMPACT of one specific past project the candidate owned",
+        "probe genuine motivation for THIS exact team/product, not the company in general",
+        "explore how they operate under ambiguity or with an underspecified problem",
+        "surface a time they disagreed with a senior stakeholder and how it resolved",
+        "ask what's missing in their current role / why they're looking to move",
+        "test how they prioritise and make trade-offs under real constraints",
+        "explore a failure or a decision they would make differently now",
+    ],
+    "behavioral": [
+        "a conflict with a teammate or cross-functional partner",
+        "a failure or mistake and what they took from it",
+        "leadership or influence without formal authority",
+        "delivering under a tight deadline or shifting requirements",
+        "going beyond their role and showing ownership",
+        "receiving and acting on critical feedback",
+    ],
+    "system_design": [
+        "emphasise read-heavy scale and caching / CDN trade-offs",
+        "emphasise write-heavy ingestion and consistency trade-offs",
+        "center it on a real-time / low-latency path",
+        "center it on data modelling and the storage-engine choice",
+        "build it around a specific scaling bottleneck and how to shard around it",
+        "emphasise fault tolerance, replication, and graceful degradation",
+        "emphasise multi-region / geo-distribution and data locality",
+        "emphasise cost / efficiency trade-offs at scale",
+    ],
+}
+
 _OPEN_SCHEMA = """Return JSON with EXACTLY these keys:
 {
   "title": "short title (<= 80 chars)",
@@ -639,6 +692,8 @@ async def generate_open_question(
         rng.choice(focus) if isinstance(focus, list) and focus else (focus if isinstance(focus, str) else "")
     )
     nonce = uuid4().hex[:8]
+    angles = _OPEN_ANGLES.get(round_type)
+    angle = rng.choice(angles) if angles else ""
 
     prompt = "\n".join(
         [
@@ -654,13 +709,20 @@ async def generate_open_question(
             "Requirements:",
             "- Specific to the company's domain and realistic for the level.",
             f"- NEW and not a generic textbook question; vary the scenario and names. (seed {nonce})",
+            *( [f"- Distinct-framing directive for THIS prompt: {angle}."] if angle else [] ),
+            *( ["- Anchor it in a CONCRETE system to design: if the focus already names a domain, use "
+                "that; otherwise pick a realistic product for the company — never an abstract discussion "
+                "of the concept in isolation."] if round_type == "system_design" else [] ),
+            "- Give it a SPECIFIC, distinctive title that reflects this exact framing — NOT a generic "
+            "category label like 'Compensation Expectations', 'Culture Fit', or 'Career Goals'. Two "
+            "prompts on the same topic MUST have clearly different titles.",
             "- Answerable in conversation; do NOT require writing code.",
             "",
             _OPEN_SCHEMA,
         ]
     )
 
-    llm = get_groq_llm(
+    llm = get_generation_llm(
         temperature=settings.GENERATION_TEMPERATURE, json_mode=True, model=settings.GROQ_MODEL
     )
     try:
@@ -709,6 +771,33 @@ _MC_SCHEMA = """Return JSON with EXACTLY these keys:
   "tags": ["topic", "..."]
 }"""
 
+# Concrete systems to build, sampled once per task so machine-coding tasks vary instead of
+# clustering on the same few canonical builds. The focus is OFTEN an engineering quality
+# (SOLID, OOP, testability) rather than a system, so this supplies the WHAT; when the focus
+# already names a concrete system, that takes precedence (see the prompt).
+_MC_SYSTEMS = [
+    "an in-memory key-value store with TTL / expiry",
+    "an LRU / LFU cache library",
+    "a token-bucket / sliding-window rate limiter",
+    "a parking-lot / slot-allocation system",
+    "a booking / reservation engine with conflict detection",
+    "a job scheduler / task queue with retries and backoff",
+    "a Splitwise-style expense-sharing ledger",
+    "an elevator / lift control system",
+    "a vending-machine / inventory state machine",
+    "a text command parser / mini calculator interpreter",
+    "a pub/sub event bus with topic routing",
+    "a logging framework with pluggable sinks and levels",
+    "a board-game engine (snakes & ladders / tic-tac-toe)",
+    "an in-memory file system / path resolver",
+    "a notification dispatcher with channel routing and retries",
+    "an online-auction / bidding system",
+    "an in-memory URL-shortener service",
+    "a deck-of-cards / card-game engine",
+    "a meeting-room scheduler with availability queries",
+    "a config store with change subscriptions",
+]
+
 
 async def generate_machine_coding_question(
     *,
@@ -735,6 +824,7 @@ async def generate_machine_coding_question(
         rng.choice(focus) if isinstance(focus, list) and focus else (focus if isinstance(focus, str) else "")
     )
     nonce = uuid4().hex[:8]
+    system_angle = rng.choice(_MC_SYSTEMS)
 
     prompt = "\n".join(
         [
@@ -747,17 +837,22 @@ async def generate_machine_coding_question(
             f"Topic focus for THIS task: {chosen_focus}",
             "",
             "Requirements:",
-            "- A self-contained system to build (e.g. an in-memory store, a booking/dispatch engine, "
-            "a rate limiter, a parser) — not a single algorithm and not a distributed-systems design.",
+            "- Build a single self-contained system — not a single algorithm and not a "
+            "distributed-systems design.",
+            "- Anchor it in a CONCRETE system: if the topic focus above already names one, build that; "
+            f"otherwise build {system_angle}. Reshape it with fresh entities and rules so it is not the "
+            "textbook version.",
             "- Buildable from scratch in the time limit, with clear, gradable acceptance criteria.",
             "- Reward clean OOP/abstractions and extensibility appropriate to the level.",
             f"- NEW and not a generic textbook task; vary the scenario and names. (seed {nonce})",
+            "- Give it a SPECIFIC, distinctive title naming THIS system/scenario — not a bare generic "
+            "label like 'Rate Limiter' or 'Parking Lot'. Two tasks MUST have clearly different titles.",
             "",
             _MC_SCHEMA,
         ]
     )
 
-    llm = get_groq_llm(
+    llm = get_generation_llm(
         temperature=settings.GENERATION_TEMPERATURE, json_mode=True, model=settings.GROQ_MODEL
     )
     try:
