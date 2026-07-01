@@ -89,7 +89,7 @@ export function describeError(error: unknown, fallback = "Something went wrong")
       case 422:
         return { kind: "validation", status, title: "That didn't work", message: detail ?? fallback, retryable: false };
     }
-    if (status >= 500) {
+    if (status !== null && status >= 500) {
       return { kind: "server", status, title: "Server error", message: detail ?? "Something broke on our end. Please try again.", retryable: true };
     }
     return { kind: "unknown", status, title: "Something went wrong", message: detail ?? error.message ?? fallback, retryable: true };

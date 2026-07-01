@@ -3,7 +3,6 @@
 // whole assessment is graded at once on "Finish" (coding vs hidden tests + MCQs vs answer key).
 import { useMemo, useRef, useState } from "react";
 
-import { apiErrorMessage } from "../../lib/api";
 import { useSubmitGate } from "../../hooks/useSubmitGate";
 import { formatClock, useTimer } from "../../hooks/useTimer";
 import { finishOA, runCode, type RoundBodyProps } from "../../lib/rounds";
