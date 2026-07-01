@@ -4,8 +4,8 @@ import { useNavigate } from "react-router-dom";
 
 import AppShell from "../components/shared/AppShell";
 import Dropdown from "../components/shared/Dropdown";
+import ErrorState from "../components/shared/ErrorState";
 import { ArrowRightIcon, CheckIcon } from "../components/shared/icons";
-import { apiErrorMessage } from "../lib/api";
 import { logoUrl } from "../lib/constants";
 import { getCompanies, updateProfile, uploadResume } from "../lib/sessions";
 import { LANGUAGE_OPTIONS, type CompanyListItem } from "../lib/types";
@@ -58,7 +58,7 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     loadUser(true);
@@ -105,7 +105,7 @@ export default function Profile() {
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
-      setError(apiErrorMessage(e));
+      setError(e);
     } finally {
       setSaving(false);
     }
@@ -121,7 +121,7 @@ export default function Profile() {
       setUser(updated);
       setResumeName(updated.default_resume_name ?? file.name);
     } catch (e) {
-      setError(apiErrorMessage(e));
+      setError(e);
     } finally {
       setUploading(false);
     }
@@ -262,7 +262,7 @@ export default function Profile() {
               </div>
             </Section>
 
-            {error && <p className="text-sm text-rose-500 dark:text-rose-400">{error}</p>}
+            {error != null && <ErrorState error={error} compact />}
 
             {/* save bar */}
             <div className="flex items-center justify-end gap-3">

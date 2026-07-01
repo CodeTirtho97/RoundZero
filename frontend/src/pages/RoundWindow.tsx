@@ -9,6 +9,7 @@ import { getRoundState } from "../lib/rounds";
 import { getSession } from "../lib/sessions";
 import type { RoundStateOut, SessionOut } from "../lib/types";
 
+import ErrorState from "../components/shared/ErrorState";
 import ExamGuard from "../components/shared/ExamGuard";
 import InstructionsModal from "../components/shared/InstructionsModal";
 import InterviewRoomLoader from "../components/shared/InterviewRoomLoader";
@@ -128,7 +129,7 @@ export default function RoundWindow() {
       </header>
 
       <div className="min-h-0 flex-1 overflow-auto px-4 py-6">
-        {error && <p className="mb-3 text-sm text-rose-500 dark:text-rose-400">{error}</p>}
+        {error && <div className="mb-3"><ErrorState message={error} compact /></div>}
 
         <ExamGuard>
           <RoundBody key={roundId} sessionId={sessionId} state={state} onCompleted={finish} level={session.level} />

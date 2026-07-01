@@ -20,10 +20,13 @@ import {
   TrashIcon,
   UsersIcon,
 } from "../components/shared/icons";
-import { apiErrorMessage } from "../lib/api";
+import ErrorState from "../components/shared/ErrorState";
 import { logoUrl } from "../lib/constants";
 import { createSession, getCompanies, getCompany, uploadResume } from "../lib/sessions";
-import { ROUND_DESC, type CompanyDetail, type CompanyListItem } from "../lib/types";
+import { questionCountLabel, ROUND_DESC, type CompanyDetail, type CompanyListItem } from "../lib/types";
+
+// Rounds where a discrete question count is meaningful to show in the loop preview.
+const COUNTED_ROUND_TYPES = new Set(["oa", "dsa", "machine_coding", "system_design"]);
 import { useAuthStore } from "../store/authStore";
 
 const ROUND_ICON: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
@@ -96,13 +99,13 @@ export default function Setup() {
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [companyOpen, setCompanyOpen] = useState(true);
   const prefilled = useRef(false);
 
   useEffect(() => {
     loadUser();
-    getCompanies().then(setCompanies).catch((e) => setError(apiErrorMessage(e)));
+    getCompanies().then(setCompanies).catch(setError);
   }, [loadUser]);
 
   const pickCompany = async (id: string) => {
@@ -112,7 +115,7 @@ export default function Setup() {
       setSelected(await getCompany(id));
       setCompanyOpen(false); // collapse once chosen
     } catch (e) {
-      setError(apiErrorMessage(e));
+      setError(e);
     }
   };
 
@@ -146,7 +149,7 @@ export default function Setup() {
       setDefaultResumeName(null); // a freshly uploaded resume overrides the default
       setUploadedName(file.name);
     } catch (e) {
-      setError(apiErrorMessage(e));
+      setError(e);
     } finally {
       setUploading(false);
     }
@@ -170,7 +173,7 @@ export default function Setup() {
       });
       navigate(`/interview/${session.id}`);
     } catch (e) {
-      setError(apiErrorMessage(e));
+      setError(e);
     } finally {
       setCreating(false);
     }
@@ -191,7 +194,7 @@ export default function Setup() {
           <p className="mt-1.5 text-gray-600 dark:text-gray-400">
             Pick where you're interviewing, and we'll build the exact loop they run.
           </p>
-          {error && !selected && <p className="mt-4 text-sm text-rose-500 dark:text-rose-400">{error}</p>}
+          {error != null && !selected && <div className="mt-4"><ErrorState error={error} compact /></div>}
         </div>
 
         <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-12">
@@ -386,7 +389,7 @@ export default function Setup() {
                       </span>
                       <CheckIcon className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                     </div>
-                    <div className="text-xs text-gray-500">{defaultResumeName ? "Default résumé · ready" : "Attached · ready"}</div>
+                    <div className="text-xs text-gray-500">{defaultResumeName ? "Default résumé — ready" : "Attached — ready"}</div>
                   </div>
                   <div className="flex shrink-0 items-center gap-0.5">
                     <label className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-amber-600 transition hover:bg-amber-500/10 dark:text-amber-400">
@@ -428,7 +431,7 @@ export default function Setup() {
                   <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
                     Drag &amp; drop your résumé, or <span className="text-amber-600 dark:text-amber-400">browse</span>
                   </div>
-                  <div className="text-xs text-gray-400">PDF · we read your projects &amp; skills to tailor questions</div>
+                  <div className="text-xs text-gray-400">PDF — we read your projects &amp; skills to tailor questions</div>
                   <input type="file" accept="application/pdf" className="hidden" onChange={(e) => onResume(e.target.files?.[0])} />
                 </label>
               )}
@@ -515,7 +518,7 @@ export default function Setup() {
                           <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Your interview loop</h3>
                           <span className="inline-flex items-center gap-1 text-xs text-gray-500">
                             <ClockIcon className="h-3.5 w-3.5" />
-                            {rounds.length} rounds · ~{totalLabel}
+                            {rounds.length} rounds — ~{totalLabel}
                           </span>
                         </div>
                         <ol className="mt-3">
@@ -541,6 +544,11 @@ export default function Setup() {
                                     <span className="shrink-0 text-xs font-medium text-gray-400">{r.duration_minutes}m</span>
                                   </div>
                                   <p className="mt-0.5 text-xs leading-snug text-gray-500">{ROUND_DESC[r.type] ?? ""}</p>
+                                  {COUNTED_ROUND_TYPES.has(r.type) && questionCountLabel(r.question_plan) && (
+                                    <span className="mt-1 inline-block rounded bg-black/[0.04] px-1.5 py-0.5 text-[10px] font-semibold text-gray-500 dark:bg-white/[0.06] dark:text-gray-400">
+                                      {questionCountLabel(r.question_plan)}
+                                    </span>
+                                  )}
                                 </div>
                               </li>
                             );
@@ -555,7 +563,7 @@ export default function Setup() {
 
                     {/* CTA pinned to the bottom so the rail bottom aligns with the left column */}
                     <div className="mt-auto space-y-3 pt-2">
-                      {error && <p className="text-sm text-rose-500 dark:text-rose-400">{error}</p>}
+                      {error != null && <ErrorState error={error} compact />}
                       <button
                         onClick={start}
                         disabled={!selected || !level || creating}

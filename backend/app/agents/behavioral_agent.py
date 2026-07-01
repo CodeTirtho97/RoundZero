@@ -39,12 +39,26 @@ _ROUND_FRAMING: dict[str, str] = {
 
 def _persona(
     *, company_name: str, level: str, round_type: str, interview_style: str, prompt: str,
-    cross_round_context: str = "",
+    cross_round_context: str = "", values: list[str] | None = None, bar_raiser: bool = False,
 ) -> str:
     framing = _ROUND_FRAMING.get(round_type, _ROUND_FRAMING["behavioral"]).format(
         company=company_name, level=level.upper()
     )
     style_line = f"\nHow {company_name} interviews: {interview_style}\n" if interview_style else "\n"
+    values_line = (
+        f"{company_name}'s values / principles: {', '.join(values)}. Assess the candidate AGAINST "
+        "these — probe their stories for concrete evidence of them, name the value you're testing to "
+        "yourself, and steer follow-ups toward the principles they haven't yet shown.\n"
+        if values
+        else ""
+    )
+    bar_line = (
+        "You hold a HIGH bar (a bar-raiser): don't settle for a surface answer — push one level "
+        "deeper for the specifics, the metrics, and the candidate's exact personal role, and gently "
+        "pressure-test the claim.\n"
+        if bar_raiser
+        else ""
+    )
     topic = (
         "Open the round around this theme, then follow the candidate's answers naturally:\n"
         f'"""\n{prompt}\n"""'
@@ -54,6 +68,8 @@ def _persona(
     return (
         f"{framing}\n"
         f"{style_line}"
+        f"{values_line}"
+        f"{bar_line}"
         f"{C.VOICE_STYLE}\n"
         "Never read out a scorecard or rate them to their face; just have the conversation. "
         "Don't dump a list of questions; ask one, listen, and follow up on what they actually say.\n"
@@ -78,12 +94,15 @@ async def interviewer_reply(
     interview_style: str = "",
     prompt: str = "",
     cross_round_context: str = "",
+    values: list[str] | None = None,
+    bar_raiser: bool = False,
     history: list[dict],
     summary: str = "",
 ) -> str:
     system = _persona(
         company_name=company_name, level=level, round_type=round_type,
         interview_style=interview_style, prompt=prompt, cross_round_context=cross_round_context,
+        values=values, bar_raiser=bar_raiser,
     )
     return await C.reply(system=system, human=_human(history=history, summary=summary))
 
@@ -96,12 +115,15 @@ async def interviewer_reply_stream(
     interview_style: str = "",
     prompt: str = "",
     cross_round_context: str = "",
+    values: list[str] | None = None,
+    bar_raiser: bool = False,
     history: list[dict],
     summary: str = "",
 ) -> AsyncIterator[str]:
     system = _persona(
         company_name=company_name, level=level, round_type=round_type,
         interview_style=interview_style, prompt=prompt, cross_round_context=cross_round_context,
+        values=values, bar_raiser=bar_raiser,
     )
     async for piece in C.reply_stream(system=system, human=_human(history=history, summary=summary)):
         yield piece

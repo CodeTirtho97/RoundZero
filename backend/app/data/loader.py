@@ -97,6 +97,28 @@ def resolve_system_design_focus(focus: str) -> str:
     return _sd_synonym_index().get(focus.strip().lower(), focus)
 
 
+@lru_cache(maxsize=1)
+def load_mcq_topics() -> list[dict]:
+    """MCQ topic taxonomy (data/mcq_topics.json) — each {id, category, label, subtopics}."""
+    data = json.loads((_DATA_DIR / "mcq_topics.json").read_text(encoding="utf-8"))
+    return data["topics"]
+
+
+@lru_cache(maxsize=1)
+def _mcq_topic_index() -> dict[str, dict]:
+    """Map each MCQ topic id AND label (lowercased) to its topic dict."""
+    index: dict[str, dict] = {}
+    for topic in load_mcq_topics():
+        index[topic["id"].lower()] = topic
+        index[topic["label"].lower()] = topic
+    return index
+
+
+def resolve_mcq_topic(focus: str) -> dict | None:
+    """Map an MCQ `focus` (a topic id or label) to its taxonomy entry, or None if unknown."""
+    return _mcq_topic_index().get((focus or "").strip().lower())
+
+
 def get_company(company_id: str) -> dict | None:
     data = load_companies()
     return next((c for c in data["companies"] if c["id"] == company_id), None)

@@ -58,6 +58,9 @@ class InterviewSession(Base):
     level: Mapped[str] = mapped_column(String(10), nullable=False)  # sde1 / sde2 / sde3
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending", index=True)
     total_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # cached cross-round debrief: {narrative, focus_areas, sig} — recomputed when `sig`
+    # (the set of scored rounds) changes. See scores.get_scorecard / scoring_agent.synthesize_session.
+    summary: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
@@ -88,9 +91,17 @@ class Round(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     score: Mapped[float | None] = mapped_column(Float, nullable=True)
     max_score: Mapped[float] = mapped_column(Float, nullable=False, default=10.0)
+    # on-demand "I'm stuck" hints the candidate took (live coding) — factored into scoring
+    hints_used: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     feedback: Mapped[dict | None] = mapped_column(JSON, nullable=True)            # structured agent feedback
     conversation_history: Mapped[list | None] = mapped_column(JSON, nullable=True) # persisted at round end
     code_submission: Mapped[dict | None] = mapped_column(JSON, nullable=True)      # DSA: {language, code, results}
+    # question plan for this round: {count, difficulties, adaptive, mcqs} — resolved from the
+    # round-type defaults + company overrides at session creation. See data/round_spec.py.
+    question_plan: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # OA only: the ordered item set served in a HackerRank-style multi-question OA —
+    # [{kind: "coding"|"mcq", question_id}]. Assembled at round start from the plan. Null elsewhere.
+    oa_items: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
 
 class QuestionBank(Base):
@@ -109,6 +120,9 @@ class QuestionBank(Base):
     starter_code: Mapped[dict | None] = mapped_column(JSON, nullable=True)     # {language: stub}
     reference_solution: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # {language, code}
     test_cases: Mapped[list | None] = mapped_column(JSON, nullable=True)       # [{stdin, expected_output}]
+    # MCQ payload (type == "mcq"): {options: [...], correct_index, explanation, category}.
+    # Null for every non-MCQ question. See agents/question_generator.generate_mcq_question.
+    mcq: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     validated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)

@@ -59,7 +59,7 @@ const MANAGER_BY_LEVEL: Record<string, string> = {
   sde3: "Senior Engineering Manager",
 };
 const SENIOR_IC_BY_LEVEL: Record<string, string> = {
-  sde1: "Senior Engineer · SDE-3",
+  sde1: "Senior Engineer — SDE-3",
   sde2: "Staff Engineer",
   sde3: "Principal Engineer",
 };

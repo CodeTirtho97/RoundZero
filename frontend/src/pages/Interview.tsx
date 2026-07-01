@@ -14,6 +14,7 @@ import { useInterviewStore } from "../store/interviewStore";
 import { useKokoroLoader } from "../hooks/useKokoroLoader";
 
 import AtomicityModal from "../components/shared/AtomicityModal";
+import ErrorState from "../components/shared/ErrorState";
 import InterviewRoomLoader from "../components/shared/InterviewRoomLoader";
 import PipelineView from "../components/shared/PipelineView";
 import RoundBriefing from "../components/shared/RoundBriefing";
@@ -33,7 +34,7 @@ export default function Interview() {
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
   const [modalRound, setModalRound] = useState<RoundOut | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const kokoro = useKokoroLoader();
 
   const refresh = useCallback(async () => {
@@ -54,7 +55,7 @@ export default function Interview() {
           setActiveId(current?.id ?? null);
         }
       } catch (e) {
-        setError(apiErrorMessage(e));
+        setError(e);
       } finally {
         setLoading(false);
       }
@@ -100,7 +101,10 @@ export default function Interview() {
       setModalRound(null);
       navigate(roundRouteUrl(sessionId, roundId));
     } catch (e) {
-      setError(apiErrorMessage(e));
+      // The start failed (e.g. no question available) — we never entered the round, so drop back
+      // out of the fullscreen we optimistically requested in the click gesture above.
+      document.exitFullscreen?.().catch(() => {});
+      setError(e);
       setModalRound(null);
     } finally {
       setStarting(false);
@@ -114,12 +118,12 @@ export default function Interview() {
       const s = await refresh();
       if (s) setActiveId(s.rounds.find((x) => !TERMINAL.has(x.status))?.id ?? r.id);
     } catch (e) {
-      setError(apiErrorMessage(e));
+      setError(e);
     }
   };
 
   if (loading) return <InterviewRoomLoader message="Loading session…" />;
-  if (!session) return <InterviewRoomLoader message={error ?? "Session not found"} />;
+  if (!session) return <InterviewRoomLoader message={error != null ? apiErrorMessage(error) : "Session not found"} />;
 
   return (
     <div className="min-h-screen bg-amber-50 text-gray-900 dark:bg-gray-950 dark:text-white">
@@ -174,7 +178,7 @@ export default function Interview() {
 
         {/* body */}
         <main>
-          {error && <p className="mb-3 text-sm text-rose-500 dark:text-rose-400">{error}</p>}
+          {error != null && <div className="mb-3"><ErrorState error={error} compact /></div>}
 
           {!activeRound && <p className="text-gray-500">Select a round.</p>}
 

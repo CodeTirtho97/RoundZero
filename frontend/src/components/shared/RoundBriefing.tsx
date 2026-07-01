@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useKokoroLoader } from "../../hooks/useKokoroLoader";
 import { ROUND_BRIEFING } from "../../lib/roundBriefing";
 import { STT_TIPS } from "../../lib/voiceTips";
-import { ROUND_DESC, type RoundOut } from "../../lib/types";
+import { questionCountLabel, ROUND_DESC, type RoundOut } from "../../lib/types";
 import { CheckIcon, ClockIcon, EyeIcon, LockIcon, MicIcon, PlayIcon, StopwatchIcon } from "./icons";
 import { ROUND_ICON, TYPE_LABEL } from "./roundMeta";
 
@@ -21,6 +21,9 @@ const EXAM_RULES = [
 // Rounds with a Monaco code editor → show the languages a candidate can pick from.
 const CODING_TYPES = new Set(["oa", "dsa", "machine_coding"]);
 const LANGUAGES = ["Python", "JavaScript", "Java", "C++", "Go"];
+// Rounds where a discrete question count is meaningful to show up front. Conversational rounds
+// (behavioral / HR / hiring / resume) flow naturally, so we don't pin a number on them.
+const COUNTED_TYPES = new Set(["oa", "dsa", "machine_coding", "system_design"]);
 
 function Card({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
   return (
@@ -98,6 +101,7 @@ export default function RoundBriefing({
 }) {
   const b = ROUND_BRIEFING[round.type];
   const Icon = ROUND_ICON[round.type] ?? StopwatchIcon;
+  const qLabel = COUNTED_TYPES.has(round.type) ? questionCountLabel(round.question_plan) : null;
   // For voice rounds, start downloading Kokoro now so it's ready by the time the round begins.
   const kokoro = useKokoroLoader(!!b?.voice);
   const [mic, setMic] = useState<"unknown" | "granted" | "denied">("unknown");
@@ -149,6 +153,11 @@ export default function RoundBriefing({
                   </span>
                   <span className="text-xs font-medium text-gray-500">min</span>
                 </span>
+                {qLabel && (
+                  <span className="rounded-lg bg-black/5 px-2.5 py-1 text-xs font-semibold text-gray-700 dark:bg-white/10 dark:text-gray-300">
+                    {qLabel}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -230,6 +239,11 @@ export default function RoundBriefing({
                 <LockIcon className="h-3 w-3" />
                 Exam mode
               </span>
+              {qLabel && (
+                <span className="inline-flex items-center rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-gray-700 shadow-sm ring-1 ring-black/5 dark:bg-white/10 dark:text-gray-300 dark:ring-white/10">
+                  {qLabel}
+                </span>
+              )}
             </div>
           </div>
 
@@ -244,7 +258,9 @@ export default function RoundBriefing({
                   <div className="text-[11px] font-semibold uppercase tracking-widest text-amber-700 dark:text-amber-400">
                     What to expect
                   </div>
-                  <p className="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300">{b.format}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                    {round.what_to_expect ?? b.format}
+                  </p>
                 </div>
               </div>
             )}

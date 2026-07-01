@@ -60,7 +60,7 @@ export default function ResumePanel({ resume }: { resume: ParsedResume }) {
             <div key={i}>
               <div className="font-semibold text-gray-900 dark:text-white">
                 {e.role}
-                {e.company && <span className="font-normal text-gray-500"> · {e.company}</span>}
+                {e.company && <span className="font-normal text-gray-500"> — {e.company}</span>}
               </div>
               {e.duration && <div className="text-xs text-gray-400">{e.duration}</div>}
               {e.highlights?.length > 0 && (
@@ -110,7 +110,7 @@ export default function ResumePanel({ resume }: { resume: ParsedResume }) {
             <div key={i}>
               <div className="font-semibold text-gray-900 dark:text-white">{ed.institution}</div>
               <div className="text-xs text-gray-500">
-                {[ed.degree, ed.year].filter(Boolean).join(" · ")}
+                {[ed.degree, ed.year].filter(Boolean).join(" — ")}
               </div>
             </div>
           ))}

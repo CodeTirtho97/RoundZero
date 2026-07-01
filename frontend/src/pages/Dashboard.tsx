@@ -1,8 +1,9 @@
 // Dashboard — first-time welcome + returning overview (stats, usage, sessions, delete).
-import { useEffect, useState, type ComponentType, type SVGProps } from "react";
+import { useCallback, useEffect, useState, type ComponentType, type SVGProps } from "react";
 import { useNavigate } from "react-router-dom";
 
 import AppShell from "../components/shared/AppShell";
+import ErrorState from "../components/shared/ErrorState";
 import { LogoMark } from "../components/shared/Logo";
 import {
   ArrowRightIcon,
@@ -17,10 +18,9 @@ import {
   TrashIcon,
   UsersIcon,
 } from "../components/shared/icons";
-import { apiErrorMessage } from "../lib/api";
 import { logoUrl } from "../lib/constants";
 import { deleteSession, getCompanies, getDashboardStats, getUsage, listSessions } from "../lib/sessions";
-import type { CompanyListItem, RoundReadiness, SessionListItem, Usage } from "../lib/types";
+import type { CompanyListItem, CriterionTrend, RoundReadiness, SessionListItem, Usage } from "../lib/types";
 import { useAuthStore } from "../store/authStore";
 
 const STATUS: Record<string, [string, string]> = {
@@ -226,10 +226,10 @@ function Readiness({ items }: { items: RoundReadiness[] }) {
 
       <div className="mt-3 flex flex-wrap gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2 py-1 font-medium text-emerald-600 dark:text-emerald-400">
-          Strongest: {ROUND_NAME[strongest.type] ?? strongest.type} · {Math.round(strongest.avg)}
+          Strongest: {ROUND_NAME[strongest.type] ?? strongest.type} — {Math.round(strongest.avg)}
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/10 px-2 py-1 font-medium text-rose-600 dark:text-rose-400">
-          Focus area: {ROUND_NAME[focus.type] ?? focus.type} · {Math.round(focus.avg)}
+          Focus area: {ROUND_NAME[focus.type] ?? focus.type} — {Math.round(focus.avg)}
         </span>
       </div>
 
@@ -251,6 +251,98 @@ function Readiness({ items }: { items: RoundReadiness[] }) {
             </div>
           );
         })}
+      </div>
+    </section>
+  );
+}
+
+// Progress over time: your completed-loop scores in chronological order, so improvement (or
+// drift) is visible at a glance. Pairs with Readiness (which says WHERE you're weak) to show
+// whether you're actually getting better. Client-side from the sessions already loaded.
+function ScoreTrend({ sessions }: { sessions: SessionListItem[] }) {
+  const scored = sessions
+    .filter((s) => s.status === "completed" && s.total_score != null)
+    .slice()
+    .reverse(); // sessions arrive newest-first → reverse to oldest→newest (left→right)
+  if (scored.length < 2) return null;
+
+  const scores = scored.map((s) => s.total_score as number);
+  const delta = Math.round(scores[scores.length - 1] - scores[0]);
+  const band = (v: number) => (v >= 65 ? "bg-emerald-500" : v >= 50 ? "bg-amber-500" : "bg-rose-500");
+  const fmtDate = (s: SessionListItem) =>
+    new Date(s.completed_at ?? s.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+  return (
+    <section className="mt-8 rounded-2xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-gray-500">Progress over time</h2>
+        <span className={`text-xs font-semibold ${delta >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+          {delta >= 0 ? "+" : ""}{delta} since your first
+        </span>
+      </div>
+      <div className="mt-4 flex h-28 items-end gap-1.5">
+        {scored.map((s) => {
+          const v = s.total_score as number;
+          return (
+            <div
+              key={s.id}
+              title={`${s.company_name} — ${fmtDate(s)}: ${Math.round(v)}`}
+              className="group flex min-w-0 flex-1 flex-col items-center justify-end"
+            >
+              <span className="mb-1 text-[10px] font-semibold text-gray-400 opacity-0 transition group-hover:opacity-100">
+                {Math.round(v)}
+              </span>
+              <div className={`w-full rounded-t ${band(v)}`} style={{ height: `${Math.max(4, v)}%` }} />
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-1.5 flex justify-between text-[10px] text-gray-400">
+        <span>{fmtDate(scored[0])}</span>
+        <span>{fmtDate(scored[scored.length - 1])}</span>
+      </div>
+    </section>
+  );
+}
+
+// Per-criterion skill breakdown: how you score on each rubric axis (Communication, Correctness,
+// …) averaged across all scored rounds, with a recent-vs-earlier trend arrow and a focus nudge
+// toward the weakest. Complements round readiness (which axis to work on, not just which round).
+function CriterionBreakdown({ items }: { items: CriterionTrend[] }) {
+  const weakest = items[items.length - 1];
+  const barColor = (v: number) => (v >= 65 ? "bg-emerald-500" : v >= 50 ? "bg-amber-500" : "bg-rose-500");
+  const arrow = (d: number) => (d >= 3 ? "▲" : d <= -3 ? "▼" : "–");
+  const arrowColor = (d: number) => (d >= 3 ? "text-emerald-500" : d <= -3 ? "text-rose-500" : "text-gray-300 dark:text-gray-600");
+
+  return (
+    <section className="mt-8 rounded-2xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-gray-500">Skill breakdown</h2>
+        <span className="text-xs text-gray-400">across your scored rounds</span>
+      </div>
+      {weakest && (
+        <div className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-rose-500/10 px-2 py-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+          Focus: {weakest.name} — your lowest at {Math.round(weakest.avg)}
+        </div>
+      )}
+      <div className="mt-4 space-y-2.5">
+        {items.map((c) => (
+          <div key={c.name} className="flex items-center gap-3">
+            <span className="w-40 shrink-0 truncate text-sm text-gray-700 dark:text-gray-300">{c.name}</span>
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+              <div className={`h-full rounded-full ${barColor(c.avg)}`} style={{ width: `${Math.max(4, c.avg)}%` }} />
+            </div>
+            <span
+              className={`w-4 text-center text-xs ${arrowColor(c.delta)}`}
+              title={c.delta ? `${c.delta > 0 ? "+" : ""}${c.delta} vs. earlier rounds` : "not enough history for a trend"}
+            >
+              {arrow(c.delta)}
+            </span>
+            <span className="w-8 shrink-0 text-right text-sm font-medium text-gray-700 dark:text-gray-300">
+              {Math.round(c.avg)}
+            </span>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -286,7 +378,7 @@ function CompanyCoverage({
             <button
               key={c.id}
               type="button"
-              title={lit ? `${c.name} · practiced` : atLimit ? c.name : `Practice ${c.name}`}
+              title={lit ? `${c.name} — practiced` : atLimit ? c.name : `Practice ${c.name}`}
               onClick={() => interactive && onPick(c.id)}
               className={`flex h-10 w-10 items-center justify-center rounded-lg bg-white p-1.5 ring-1 transition ${
                 lit
@@ -430,14 +522,16 @@ export default function Dashboard() {
   const [sessions, setSessions] = useState<SessionListItem[]>([]);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [readiness, setReadiness] = useState<RoundReadiness[]>([]);
+  const [criteria, setCriteria] = useState<CriterionTrend[]>([]);
   const [companies, setCompanies] = useState<CompanyListItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [confirm, setConfirm] = useState<SessionListItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    loadUser();
+  const load = useCallback(() => {
+    setLoading(true);
+    setError(null);
     Promise.all([
       listSessions(),
       getUsage().catch(() => null),
@@ -448,11 +542,17 @@ export default function Dashboard() {
         setSessions(ss);
         setUsage(u);
         setReadiness(stats?.readiness ?? []);
+        setCriteria(stats?.criteria ?? []);
         setCompanies(cs);
       })
-      .catch((e) => setError(apiErrorMessage(e)))
+      .catch(setError)
       .finally(() => setLoading(false));
-  }, [loadUser]);
+  }, []);
+
+  useEffect(() => {
+    loadUser();
+    load();
+  }, [loadUser, load]);
 
   const firstName = user?.first_name ?? null;
   // Sessions arrive newest-first, so active[0] is the loop to resume.
@@ -473,7 +573,7 @@ export default function Dashboard() {
       setSessions((prev) => prev.filter((s) => s.id !== confirm.id));
       setConfirm(null);
     } catch (e) {
-      setError(apiErrorMessage(e));
+      setError(e);
     } finally {
       setDeleting(false);
     }
@@ -483,8 +583,8 @@ export default function Dashboard() {
     <AppShell>
       {loading ? (
         <div className="px-6 py-20 text-center text-gray-500">Loading…</div>
-      ) : error ? (
-        <div className="px-6 py-20 text-center text-rose-500">{error}</div>
+      ) : error != null ? (
+        <div className="px-6 py-20"><ErrorState error={error} onRetry={load} retryLabel="Reload" /></div>
       ) : sessions.length === 0 ? (
         <FirstTime firstName={firstName} atLimit={atLimit} onStart={() => navigate("/setup")} />
       ) : (
@@ -539,6 +639,12 @@ export default function Dashboard() {
 
           {/* readiness — only once there's enough to compare strength vs. focus */}
           {readiness.length >= 2 && <Readiness items={readiness} />}
+
+          {/* progress over time — improvement across completed loops */}
+          <ScoreTrend sessions={sessions} />
+
+          {/* skill breakdown — per-criterion strengths/weaknesses with a focus nudge */}
+          {criteria.length >= 2 && <CriterionBreakdown items={criteria} />}
 
           {/* company coverage — breadth across the roster + a next-company nudge */}
           {companies.length > 0 && (

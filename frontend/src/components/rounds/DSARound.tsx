@@ -21,9 +21,7 @@ import { CheckIcon, RetryIcon, XIcon } from "../shared/icons";
 const SECONDARY_BTN =
   "rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:border-amber-500/40 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200 dark:hover:border-amber-500/40";
 
-const IDLE_MS = 5 * 60 * 1000; // request a hint after 5 min of inactivity
-const THINKING_MS = 2 * 60 * 1000; // …or if the AI has been quiet > 2 min
-const HINT_COOLDOWN_MS = 5 * 60 * 1000; // never request more than once per 5 min
+const HINT_COOLDOWN_MS = 45 * 1000; // min gap between on-demand "I'm stuck" hint requests
 
 type CompileState = { status: "idle" | "running" | "passed" | "failed"; error?: string };
 
@@ -39,6 +37,7 @@ export default function DSARound({ sessionId, state, onCompleted }: RoundBodyPro
   const [compile, setCompile] = useState<CompileState>({ status: "idle" });
   const [showCompile, setShowCompile] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [hintCooling, setHintCooling] = useState(false);
 
   const { connected, agentMessage, hint, error: socketError, sendUserMessage, sendCode, requestHint } =
     useDsaSocket(state.id);
@@ -100,20 +99,15 @@ export default function DSARound({ sessionId, state, onCompleted }: RoundBodyPro
     return () => clearInterval(id);
   }, [sendCode]);
 
-  // hint cadence: only when idle > 5 min OR the AI has been quiet > 2 min, at most once / 5 min
-  useEffect(() => {
-    const id = setInterval(() => {
-      if (!connected) return;
-      const now = Date.now();
-      const idle = now - lastActivity.current > IDLE_MS;
-      const quiet = thinkingSince.current > 0 && now - thinkingSince.current > THINKING_MS;
-      if ((idle || quiet) && now - lastHintReq.current > HINT_COOLDOWN_MS) {
-        lastHintReq.current = now;
-        requestHint();
-      }
-    }, 30000);
-    return () => clearInterval(id);
-  }, [connected, requestHint]);
+  // Hints are now an explicit, graded "I'm stuck" lifeline (see askHint) — no auto-firing on idle.
+  const askHint = useCallback(() => {
+    if (!connected || hintCooling) return;
+    touch();
+    lastHintReq.current = Date.now();
+    requestHint();
+    setHintCooling(true);
+    setTimeout(() => setHintCooling(false), HINT_COOLDOWN_MS);
+  }, [connected, hintCooling, requestHint, touch]);
 
   const onLang = (lang: Language) => {
     touch();
@@ -189,6 +183,14 @@ export default function DSARound({ sessionId, state, onCompleted }: RoundBodyPro
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <CompileButton compile={compile} onRun={doCompileCheck} onView={() => setShowCompile(true)} disabled={!!busy} />
             <button
+              onClick={askHint}
+              disabled={!connected || hintCooling || !!busy}
+              title="Ask the interviewer for a hint — this counts against your score"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-sm font-medium text-amber-700 transition hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-300"
+            >
+              💡 {hintCooling ? "Asked…" : "I'm stuck"}
+            </button>
+            <button
               onClick={() => setConfirmEnd(true)}
               disabled={!!busy || gate > 0}
               title={gate > 0 ? "You can end the round after 20% of the time" : undefined}
@@ -235,8 +237,9 @@ export default function DSARound({ sessionId, state, onCompleted }: RoundBodyPro
 
           {recentHints.length > 0 && (
             <div className="min-h-0 flex-1 overflow-auto">
-              <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                💡 Hints
+              <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                <span>💡 Hints used: {hints.length}</span>
+                <span className="font-medium normal-case tracking-normal text-gray-400">affects your score</span>
               </div>
               <div className="space-y-2">
                 {recentHints.map((h, i) => (

@@ -22,6 +22,8 @@ class RoundOut(BaseModel):
     status: str
     score: float | None = None
     max_score: float
+    question_plan: dict | None = None  # {count, difficulties, adaptive, mcqs}
+    what_to_expect: str | None = None  # company-specific briefing blurb (composed at build time)
     started_at: datetime | None = None
     completed_at: datetime | None = None
 
@@ -63,6 +65,17 @@ class RoundReadiness(BaseModel):
     count: int           # how many completed rounds of this type back the average
 
 
+class CriterionTrend(BaseModel):
+    """Average performance on one scoring CRITERION (e.g. Communication, Correctness) across all
+    of a user's scored rounds — the fixed rubric names make this comparable across round types."""
+
+    name: str
+    avg: float           # mean criterion score, normalised to 0-100
+    count: int           # how many scored rounds contributed this criterion
+    delta: float         # recent-half avg minus earlier-half avg (signed, 0-100); 0 if too few
+
+
 class DashboardStats(BaseModel):
-    # Sorted strongest-first so the client can pick the top (strength) and tail (focus area).
+    # readiness sorted strongest-first; criteria sorted strongest-first too (tail = focus area).
     readiness: list[RoundReadiness]
+    criteria: list[CriterionTrend] = []

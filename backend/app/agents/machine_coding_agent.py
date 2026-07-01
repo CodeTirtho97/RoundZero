@@ -11,7 +11,7 @@ the 70B model (offline, quality matters). See [[agents/scoring_agent]].
 """
 from langchain_core.prompts import ChatPromptTemplate
 
-from app.agents.scoring_agent import RoundScore
+from app.agents.scoring_agent import RoundScore, rubric_block
 from app.config import settings
 from app.llm.clients import get_groq_llm
 
@@ -22,9 +22,12 @@ _PROMPT = ChatPromptTemplate.from_messages(
             "You are a rigorous, demanding {company} interviewer reviewing a {level} candidate's "
             "MACHINE CODING submission. There are no automated test results — judge the code on its "
             "own merits. Assess: correctness and completeness against the prompt; code structure, "
-            "readability and naming; abstractions, modularity and OOP/design choices; extensibility "
-            "and handling of edge cases; and whether tests or a clear entry point are present. "
-            "Be STRICT: cite specifics from the code and never invent behaviour you can't see. "
+            "readability and naming; abstractions, modularity and OOP/design choices — REWARD a "
+            "clean decomposition into multiple focused classes/modules over one monolithic blob, "
+            "even within a single file; extensibility and handling of edge cases; and whether tests "
+            "or a clear entry point are present. "
+            "Be STRICT: cite specifics from the code — quote the relevant identifiers, methods, or "
+            "lines as the receipt for each judgement — and never invent behaviour you can't see. "
             "Empty, trivial, non-compiling, or boilerplate-only submissions score LOW (no_hire); "
             "do not give credit the code hasn't earned. Calibrate strictly to the {level} bar — "
             "meeting it is ~hire (65-79), clearly exceeding it strong_hire (80+), partial work "
@@ -34,7 +37,11 @@ _PROMPT = ChatPromptTemplate.from_messages(
             "human",
             "Problem / prompt:\n{question}\n\n"
             "Candidate's submitted code and any context:\n{artifact}\n\n"
-            "Produce a structured code review.",
+            "Score the submission against EXACTLY these criteria, in this order, using these exact "
+            "names — do not add, rename, merge, or drop any:\n{rubric}\n\n"
+            "Produce a structured code review. In `ideal_answer`, describe what a strong {level}-bar "
+            "submission would have looked like — the key abstractions, structure, and edge-case "
+            "handling — so the candidate sees exactly what was missing.",
         ),
     ]
 )
@@ -62,5 +69,6 @@ async def review_submission(
             "level": level,
             "question": question or "(none)",
             "artifact": artifact or "(no code submitted)",
+            "rubric": rubric_block(round_type),
         }
     )

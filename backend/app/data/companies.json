@@ -11,6 +11,14 @@
         "distributed systems"
       ],
       "interview_style": "Emphasis on optimal complexity and thinking aloud. Interviewers push toward O(n log n) or better and probe edge cases extensively. Clean code matters.",
+      "values": [
+        "Focus on the user",
+        "Think big (10x, not 10%)",
+        "Data-driven decisions",
+        "Technical excellence",
+        "Collaboration and intellectual humility"
+      ],
+      "bar_raiser": true,
       "levels": {
         "sde1": {
           "title": "Software Engineer L3",
@@ -24,6 +32,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium"
+              ],
               "focus": [
                 "arrays",
                 "strings",
@@ -116,6 +128,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "hard"
+              ],
               "focus": [
                 "dynamic programming",
                 "graphs",
@@ -205,6 +221,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "hard",
+                "hard"
+              ],
               "focus": [
                 "advanced graph algorithms",
                 "segment trees",
@@ -301,6 +321,15 @@
         "customer obsession"
       ],
       "interview_style": "Every round weaves in Leadership Principles (LPs) via STAR-format questions. Coding is practical over algorithmic. Interviewers assess 'bar raising' potential.",
+      "values": [
+        "Customer Obsession",
+        "Ownership",
+        "Bias for Action",
+        "Dive Deep",
+        "Invent and Simplify",
+        "Deliver Results"
+      ],
+      "bar_raiser": true,
       "levels": {
         "sde1": {
           "title": "Software Development Engineer SDE-I (L4)",
@@ -314,6 +343,16 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium"
+              ],
+              "mcqs": {
+                "count": 8,
+                "categories": [
+                  "aptitude"
+                ]
+              },
               "focus": [
                 "arrays",
                 "strings",
@@ -388,6 +427,16 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "hard"
+              ],
+              "mcqs": {
+                "count": 8,
+                "categories": [
+                  "aptitude"
+                ]
+              },
               "focus": [
                 "dynamic programming",
                 "graphs",
@@ -462,6 +511,16 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "hard",
+                "hard"
+              ],
+              "mcqs": {
+                "count": 8,
+                "categories": [
+                  "aptitude"
+                ]
+              },
               "focus": [
                 "advanced DP",
                 "graph algorithms",
@@ -540,6 +599,14 @@
         "growth mindset"
       ],
       "interview_style": "Balanced between coding and design. Interviewers value communication and thought process. Growth mindset (Satya's culture shift) is assessed in behavioral rounds.",
+      "values": [
+        "Growth mindset",
+        "Customer obsession",
+        "Diversity and inclusion",
+        "One Microsoft (collaboration)",
+        "Making a difference"
+      ],
+      "bar_raiser": true,
       "levels": {
         "sde1": {
           "title": "Software Engineer SDE-I (63-64)",
@@ -553,6 +620,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium"
+              ],
               "focus": [
                 "arrays",
                 "strings",
@@ -628,6 +699,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "hard"
+              ],
               "focus": [
                 "dynamic programming",
                 "graphs",
@@ -703,6 +778,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "hard",
+                "hard"
+              ],
               "focus": [
                 "advanced algorithms",
                 "complex DP",
@@ -784,6 +863,14 @@
         "collaboration"
       ],
       "interview_style": "Fast-paced coding with emphasis on correctness first, then optimization. Behavioral rounds use Meta's core values: Move Fast, Build for Everyone, Be Direct, Be Bold.",
+      "values": [
+        "Move fast",
+        "Be bold",
+        "Focus on impact",
+        "Be open",
+        "Build social value"
+      ],
+      "bar_raiser": true,
       "levels": {
         "sde1": {
           "title": "Software Engineer E3",
@@ -797,6 +884,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium"
+              ],
               "focus": [
                 "arrays",
                 "linked lists",
@@ -871,6 +962,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "hard"
+              ],
               "focus": [
                 "dynamic programming",
                 "graphs",
@@ -944,6 +1039,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "hard",
+                "hard"
+              ],
               "focus": [
                 "advanced DP",
                 "graph algorithms",
@@ -1023,6 +1122,14 @@
         "craftsmanship"
       ],
       "interview_style": "Detail-oriented process that values precision and correctness. Expect deep-dive follow-ups on any design decision. Strong emphasis on performance at hardware-software boundary.",
+      "values": [
+        "Craftsmanship and attention to detail",
+        "Simplicity",
+        "Innovation",
+        "Ownership and accountability",
+        "Cross-functional collaboration"
+      ],
+      "bar_raiser": true,
       "levels": {
         "sde1": {
           "title": "Software Engineer ICT2",
@@ -1036,6 +1143,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium"
+              ],
               "focus": [
                 "arrays",
                 "strings",
@@ -1125,6 +1236,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "hard"
+              ],
               "focus": [
                 "dynamic programming",
                 "graphs",
@@ -1212,6 +1327,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "hard",
+                "hard"
+              ],
               "focus": [
                 "advanced algorithms",
                 "performance-critical code",
@@ -1303,6 +1422,14 @@
         "impact at scale"
       ],
       "interview_style": "Culture is paramount — Freedom and Responsibility. Interviewers look for senior judgment and context-not-control mindset. Fewer pure DSA rounds at higher levels.",
+      "values": [
+        "Freedom and Responsibility",
+        "Judgment",
+        "Candor and selflessness",
+        "High performance (keeper test)",
+        "Context, not control"
+      ],
+      "bar_raiser": true,
       "levels": {
         "sde1": {
           "title": "Software Engineer L4",
@@ -1505,6 +1632,14 @@
         "scalability"
       ],
       "interview_style": "Strong emphasis on real-world system thinking. Coding problems often have geo/mapping flavor. Design rounds focus on dispatch, surge, and real-time matching systems.",
+      "values": [
+        "Customer obsession",
+        "Make big bold bets",
+        "Own it (ownership)",
+        "Move with urgency",
+        "Do the right thing"
+      ],
+      "bar_raiser": true,
       "levels": {
         "sde1": {
           "title": "Software Engineer I",
@@ -1518,6 +1653,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium"
+              ],
               "focus": [
                 "arrays",
                 "hash maps",
@@ -1591,6 +1730,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "hard"
+              ],
               "focus": [
                 "graph algorithms",
                 "priority queues",
@@ -1664,6 +1807,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "hard",
+                "hard"
+              ],
               "focus": [
                 "advanced spatial algorithms",
                 "graph optimization",
@@ -1739,6 +1886,14 @@
         "developer experience"
       ],
       "interview_style": "Stripe values correctness over speed. API design thinking is central to design rounds. Interviewers appreciate candidates who think about developer experience and financial correctness.",
+      "values": [
+        "Users first",
+        "Rigorous thinking",
+        "Move with urgency and focus",
+        "Trust and transparency",
+        "Craft and attention to detail"
+      ],
+      "bar_raiser": true,
       "levels": {
         "sde1": {
           "title": "Software Engineer L2",
@@ -1752,6 +1907,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium"
+              ],
               "focus": [
                 "practical coding",
                 "clean code",
@@ -1827,6 +1986,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "hard"
+              ],
               "focus": [
                 "algorithms with financial constraints",
                 "concurrency basics",
@@ -1898,6 +2061,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "hard",
+                "hard"
+              ],
               "focus": [
                 "complex distributed algorithms",
                 "financial precision",
@@ -1975,6 +2142,14 @@
         "product impact"
       ],
       "interview_style": "Graph-heavy coding due to social network domain. Design rounds often involve professional networking scenarios. Culture emphasizes members-first and economic opportunity.",
+      "values": [
+        "Members first",
+        "Relationships matter",
+        "Act like an owner",
+        "Be open, honest and constructive",
+        "Demand excellence"
+      ],
+      "bar_raiser": true,
       "levels": {
         "sde1": {
           "title": "Software Engineer",
@@ -1988,6 +2163,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium"
+              ],
               "focus": [
                 "arrays",
                 "hash maps",
@@ -2062,6 +2241,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "hard"
+              ],
               "focus": [
                 "graph algorithms",
                 "DP",
@@ -2132,6 +2315,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "hard",
+                "hard"
+              ],
               "focus": [
                 "large-scale graph algorithms",
                 "distributed data structures",
@@ -2210,6 +2397,14 @@
         "financial domain"
       ],
       "interview_style": "Rigorous and detail-oriented. Strong emphasis on correctness, low-latency thinking, and risk awareness. A technical+resume round probes depth; behavioral checks integrity and team fit; an HR round closes the loop.",
+      "values": [
+        "Client focus",
+        "Integrity",
+        "Excellence",
+        "Teamwork",
+        "Risk awareness",
+        "Accountability"
+      ],
       "levels": {
         "sde1": {
           "title": "Analyst, Software Engineer",
@@ -2223,6 +2418,17 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium"
+              ],
+              "mcqs": {
+                "count": 10,
+                "categories": [
+                  "cs_fundamentals",
+                  "aptitude"
+                ]
+              },
               "focus": [
                 "arrays",
                 "strings",
@@ -2318,6 +2524,17 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "hard"
+              ],
+              "mcqs": {
+                "count": 10,
+                "categories": [
+                  "cs_fundamentals",
+                  "aptitude"
+                ]
+              },
               "focus": [
                 "dynamic programming",
                 "graphs",
@@ -2413,6 +2630,17 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "hard",
+                "hard"
+              ],
+              "mcqs": {
+                "count": 10,
+                "categories": [
+                  "cs_fundamentals",
+                  "aptitude"
+                ]
+              },
               "focus": [
                 "advanced graph algorithms",
                 "complex DP",
@@ -2515,6 +2743,13 @@
         "ownership"
       ],
       "interview_style": "India e-commerce scale focus. Heavy on machine coding and practical system design for high-traffic flash sales. Pragmatic problem solving over pure theory; an HR round closes the loop.",
+      "values": [
+        "Customer first",
+        "Bias for action",
+        "Ownership",
+        "Frugality",
+        "Audacity"
+      ],
       "levels": {
         "sde1": {
           "title": "SDE-1",
@@ -2527,6 +2762,18 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium",
+                "medium"
+              ],
+              "mcqs": {
+                "count": 10,
+                "categories": [
+                  "cs_fundamentals",
+                  "output_prediction"
+                ]
+              },
               "focus": [
                 "arrays",
                 "strings",
@@ -2622,6 +2869,18 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "medium",
+                "hard"
+              ],
+              "mcqs": {
+                "count": 10,
+                "categories": [
+                  "cs_fundamentals",
+                  "output_prediction"
+                ]
+              },
               "focus": [
                 "dynamic programming",
                 "graphs",
@@ -2717,6 +2976,18 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "medium",
+                "hard",
+                "hard"
+              ],
+              "mcqs": {
+                "count": 10,
+                "categories": [
+                  "cs_fundamentals",
+                  "output_prediction"
+                ]
+              },
               "focus": [
                 "advanced graph algorithms",
                 "complex DP",
@@ -2820,6 +3091,13 @@
         "fintech systems"
       ],
       "interview_style": "Payments-correctness culture. API design and idempotency are central; technical depth on your resume projects is probed before an HR fit round.",
+      "values": [
+        "Customer first",
+        "Ownership",
+        "Speed (move fast)",
+        "Frugality",
+        "Humility and transparency"
+      ],
       "levels": {
         "sde1": {
           "title": "SDE-1",
@@ -2832,6 +3110,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium"
+              ],
               "focus": [
                 "arrays",
                 "strings",
@@ -2912,6 +3194,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "hard"
+              ],
               "focus": [
                 "dynamic programming",
                 "graphs",
@@ -2992,6 +3278,10 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "hard",
+                "hard"
+              ],
               "focus": [
                 "advanced graph algorithms",
                 "complex DP",
@@ -3080,6 +3370,13 @@
         "execution speed"
       ],
       "interview_style": "Fast-paced and execution-first. Real-time logistics and machine coding feature heavily; design rounds center on dispatch and tracking at scale, then an HR close.",
+      "values": [
+        "Consumer first",
+        "Ownership",
+        "Bias for action",
+        "Frugality",
+        "Long-term thinking"
+      ],
       "levels": {
         "sde1": {
           "title": "SDE-1",
@@ -3092,6 +3389,18 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium",
+                "medium"
+              ],
+              "mcqs": {
+                "count": 5,
+                "categories": [
+                  "cs_fundamentals",
+                  "output_prediction"
+                ]
+              },
               "focus": [
                 "arrays",
                 "strings",
@@ -3172,6 +3481,18 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "medium",
+                "hard"
+              ],
+              "mcqs": {
+                "count": 5,
+                "categories": [
+                  "cs_fundamentals",
+                  "output_prediction"
+                ]
+              },
               "focus": [
                 "dynamic programming",
                 "graphs",
@@ -3252,6 +3573,18 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "medium",
+                "hard",
+                "hard"
+              ],
+              "mcqs": {
+                "count": 5,
+                "categories": [
+                  "cs_fundamentals",
+                  "output_prediction"
+                ]
+              },
               "focus": [
                 "advanced graph algorithms",
                 "complex DP",
@@ -3340,6 +3673,13 @@
         "customer focus"
       ],
       "interview_style": "Food-tech scale with a customer-obsession framing. A mix of DSA, system design for delivery pipelines, behavioral values, and an HR close.",
+      "values": [
+        "Customer obsession",
+        "Bias for action",
+        "Ownership",
+        "Frugality",
+        "First-principles thinking"
+      ],
       "levels": {
         "sde1": {
           "title": "SDE-1",
@@ -3352,6 +3692,11 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "easy",
+                "medium",
+                "medium"
+              ],
               "focus": [
                 "arrays",
                 "strings",
@@ -3446,6 +3791,11 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "medium",
+              "questions": [
+                "medium",
+                "medium",
+                "hard"
+              ],
               "focus": [
                 "dynamic programming",
                 "graphs",
@@ -3540,6 +3890,11 @@
               "label": "Online Assessment",
               "duration_minutes": 90,
               "difficulty": "hard",
+              "questions": [
+                "medium",
+                "hard",
+                "hard"
+              ],
               "focus": [
                 "advanced graph algorithms",
                 "complex DP",
@@ -3642,6 +3997,13 @@
         "design quality"
       ],
       "interview_style": "Design-quality obsessed. Machine coding appears twice — clean, extensible OOP matters more than raw algorithms. A premium product-engineering bar.",
+      "values": [
+        "Craft and design excellence",
+        "High trust, high performance",
+        "Ownership",
+        "First-principles thinking",
+        "Member obsession"
+      ],
       "levels": {
         "sde1": {
           "title": "SDE-1",

@@ -15,10 +15,12 @@ from app.cache.redis_client import (
 from app.config import settings
 from app.core.security import get_current_user
 from app.data.loader import get_company, get_rounds
+from app.data.round_spec import compose_what_to_expect, resolve_question_plan
 from app.db.models import InterviewSession, Resume, Round, User
 from app.db.session import get_session
 from app.schemas.resume import ParsedResume
 from app.schemas.session import (
+    CriterionTrend,
     DashboardStats,
     RoundOut,
     RoundReadiness,
@@ -39,6 +41,18 @@ def _build_session_out(
     rounds: list[Round],
     company: dict,
 ) -> SessionOut:
+    round_outs: list[RoundOut] = []
+    for r in rounds:
+        ro = RoundOut.model_validate(r)
+        ro.what_to_expect = compose_what_to_expect(
+            company,
+            session.level,
+            rtype=r.type,
+            difficulty=r.difficulty,
+            round_order=r.round_order,
+            question_plan=r.question_plan,
+        )
+        round_outs.append(ro)
     return SessionOut(
         id=session.id,
         company_id=session.company_id,
@@ -47,7 +61,7 @@ def _build_session_out(
         level=session.level,
         status=session.status,
         total_score=session.total_score,
-        rounds=[RoundOut.model_validate(r) for r in rounds],
+        rounds=round_outs,
         created_at=session.created_at,
         completed_at=session.completed_at,
     )
@@ -135,7 +149,8 @@ async def create_session(
     db.add(session)
     await db.flush()  # populate session.id before creating rounds
 
-    # Create round rows from company config
+    # Create round rows from company config. Each round carries its resolved question plan
+    # (mode + count range) — round-type defaults with any company override applied.
     db_rounds: list[Round] = []
     for cfg in config_rounds:
         r = Round(
@@ -147,6 +162,7 @@ async def create_session(
             difficulty=cfg["difficulty"],
             status="pending",
             max_score=10.0,
+            question_plan=resolve_question_plan(cfg),
         )
         db.add(r)
         db_rounds.append(r)
@@ -179,6 +195,7 @@ async def create_session(
                     "difficulty": cfg["difficulty"],
                     "focus": cfg["focus"],
                     "duration_minutes": cfg["duration_minutes"],
+                    "question_plan": db_rounds[i].question_plan,
                     "status": "pending",
                 }
                 for i, cfg in enumerate(config_rounds)
@@ -264,7 +281,37 @@ async def session_stats(
         for t, v in by_type.items()
     ]
     readiness.sort(key=lambda r: r.avg, reverse=True)
-    return DashboardStats(readiness=readiness)
+
+    # Per-criterion trends — the fixed rubric names (Correctness, Communication, …) are shared
+    # across round types, so a criterion's average is comparable across the whole loop history.
+    crows = await db.execute(
+        select(Round.feedback)
+        .join(InterviewSession, Round.session_id == InterviewSession.id)
+        .where(InterviewSession.user_id == current_user.id)
+        .where(Round.status == "completed")
+        .where(Round.feedback.is_not(None))
+        .order_by(Round.completed_at)  # chronological, so the recent-vs-earlier delta is meaningful
+    )
+    by_crit: dict[str, list[float]] = {}
+    for (feedback,) in crows.all():
+        for c in (feedback or {}).get("criteria", []):
+            name, score = c.get("name"), c.get("score")
+            if name and isinstance(score, (int, float)) and not isinstance(score, bool):
+                by_crit.setdefault(str(name), []).append(float(score) * 10)  # 0-10 → 0-100
+
+    criteria: list[CriterionTrend] = []
+    for name, vals in by_crit.items():
+        delta = 0.0
+        if len(vals) >= 4:  # only show a trend once there's enough history to split
+            half = len(vals) // 2
+            earlier, recent = vals[:half], vals[half:]
+            delta = round(sum(recent) / len(recent) - sum(earlier) / len(earlier), 1)
+        criteria.append(
+            CriterionTrend(name=name, avg=round(sum(vals) / len(vals), 1), count=len(vals), delta=delta)
+        )
+    criteria.sort(key=lambda c: c.avg, reverse=True)  # strongest first; tail = focus area
+
+    return DashboardStats(readiness=readiness, criteria=criteria)
 
 
 @router.get("/{session_id}", response_model=SessionOut)

@@ -23,7 +23,7 @@ from uuid import uuid4
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
 from app.config import settings
-from app.data.loader import get_company, resolve_pattern
+from app.data.loader import get_company, resolve_mcq_topic, resolve_pattern
 from app.llm.clients import get_generation_llm
 from app.services import judge0
 
@@ -665,6 +665,47 @@ _OPEN_SCHEMA = """Return JSON with EXACTLY these keys:
   "tags": ["topic", "..."]
 }"""
 
+# Prompt-only (non-executable) generation, shared by the open conversational rounds and the
+# machine-coding specs: no Judge0, just parse + sanity-check the JSON — with a small retry so a
+# single malformed response doesn't waste the slot (cheap: no validation cost on these types).
+_OPEN_MAX_ATTEMPTS = 2
+
+
+async def _generate_prompt_only(
+    *, llm, system: str, prompt: str, company_id: str, round_type: str, difficulty: str,
+) -> GenerationResult:
+    """Generate one non-executable question (open prompt or machine-coding spec) with a small
+    JSON retry. QuotaExhaustedError propagates so the seeder / live path can stop or fall back."""
+    from datetime import datetime, timezone
+
+    error = "no attempts made"
+    for attempt in range(1, _OPEN_MAX_ATTEMPTS + 1):
+        try:
+            raw = await _invoke_llm(llm, system, prompt)
+        except _GroqBadRequestError:  # type: ignore[misc]
+            error = "groq json_validate_failed"
+            continue
+        data = _extract_json(raw)
+        if not data or not data.get("title") or not data.get("description"):
+            error = "unparseable or incomplete JSON"
+            continue
+        payload = {
+            "company_id": company_id,
+            "type": round_type,
+            "difficulty": difficulty,
+            "title": str(data["title"]).strip()[:255],
+            "description": _as_text(data["description"]).strip(),
+            "tags": data.get("tags") if isinstance(data.get("tags"), list) else [],
+            "constraints": (_as_text(data.get("constraints", "")).strip() or None),
+            "examples": None,
+            "starter_code": None,
+            "reference_solution": None,
+            "test_cases": None,
+            "validated_at": datetime.now(timezone.utc),
+        }
+        return GenerationResult(question=payload, attempts=attempt)
+    return GenerationResult(question=None, attempts=_OPEN_MAX_ATTEMPTS, error=error)
+
 
 async def generate_open_question(
     *,
@@ -681,8 +722,6 @@ async def generate_open_question(
     sanity-check the JSON. Cheaper + faster than coding generation. Lets QuotaExhaustedError
     propagate so the seeder can stop cleanly.
     """
-    from datetime import datetime, timezone
-
     company, level_cfg, err = _resolve_company_context(company_id, level)
     if err:
         return GenerationResult(question=None, attempts=0, error=err)
@@ -722,33 +761,11 @@ async def generate_open_question(
         ]
     )
 
-    llm = get_generation_llm(
-        temperature=settings.GENERATION_TEMPERATURE, json_mode=True, model=settings.GROQ_MODEL
+    llm = get_generation_llm(temperature=settings.GENERATION_TEMPERATURE, json_mode=True, model=settings.GROQ_MODEL)
+    return await _generate_prompt_only(
+        llm=llm, system=_OPEN_SYSTEM, prompt=prompt,
+        company_id=company_id, round_type=round_type, difficulty=difficulty,
     )
-    try:
-        raw = await _invoke_llm(llm, _OPEN_SYSTEM, prompt)
-    except _GroqBadRequestError:  # type: ignore[misc]
-        return GenerationResult(question=None, attempts=1, error="groq json_validate_failed")
-
-    data = _extract_json(raw)
-    if not data or not data.get("title") or not data.get("description"):
-        return GenerationResult(question=None, attempts=1, error="unparseable or incomplete JSON")
-
-    payload = {
-        "company_id": company_id,
-        "type": round_type,
-        "difficulty": difficulty,
-        "title": str(data["title"]).strip()[:255],
-        "description": _as_text(data["description"]).strip(),
-        "tags": data.get("tags") if isinstance(data.get("tags"), list) else [],
-        "constraints": (_as_text(data.get("constraints", "")).strip() or None),
-        "examples": None,
-        "starter_code": None,
-        "reference_solution": None,
-        "test_cases": None,
-        "validated_at": datetime.now(timezone.utc),
-    }
-    return GenerationResult(question=payload, attempts=1)
 
 
 # ── machine-coding generation ──────────────────────────────────────────────────
@@ -813,8 +830,6 @@ async def generate_machine_coding_question(
     No Judge0/derive-by-execution — there's nothing to execute, just a sanity-check of the
     JSON. Lets QuotaExhaustedError propagate so the seeder can stop cleanly.
     """
-    from datetime import datetime, timezone
-
     company, level_cfg, err = _resolve_company_context(company_id, level)
     if err:
         return GenerationResult(question=None, attempts=0, error=err)
@@ -852,37 +867,196 @@ async def generate_machine_coding_question(
         ]
     )
 
-    llm = get_generation_llm(
-        temperature=settings.GENERATION_TEMPERATURE, json_mode=True, model=settings.GROQ_MODEL
+    llm = get_generation_llm(temperature=settings.GENERATION_TEMPERATURE, json_mode=True, model=settings.GROQ_MODEL)
+    return await _generate_prompt_only(
+        llm=llm, system=_MC_SYSTEM, prompt=prompt,
+        company_id=company_id, round_type=round_type, difficulty=difficulty,
     )
-    try:
-        raw = await _invoke_llm(llm, _MC_SYSTEM, prompt)
-    except _GroqBadRequestError:  # type: ignore[misc]
-        return GenerationResult(question=None, attempts=1, error="groq json_validate_failed")
 
-    data = _extract_json(raw)
-    if not data or not data.get("title") or not data.get("description"):
-        return GenerationResult(question=None, attempts=1, error="unparseable or incomplete JSON")
 
-    payload = {
-        "company_id": company_id,
-        "type": round_type,
-        "difficulty": difficulty,
-        "title": str(data["title"]).strip()[:255],
-        "description": _as_text(data["description"]).strip(),
-        "tags": data.get("tags") if isinstance(data.get("tags"), list) else [],
-        "constraints": (_as_text(data.get("constraints", "")).strip() or None),
-        "examples": None,
-        "starter_code": None,
-        "reference_solution": None,
-        "test_cases": None,
-        "validated_at": datetime.now(timezone.utc),
+# ── MCQ generation ──────────────────────────────────────────────────────────────
+# Multiple-choice questions for OA MCQ sections (Goldman/Flipkart/Swiggy/Amazon-style): CS
+# fundamentals, predict-the-output, and aptitude/reasoning. LLM-only (no Judge0) — the single
+# correct option + an explanation are produced and sanity-checked. Seeded company-agnostic (CS
+# fundamentals are universal), keyed by MCQ topic (data/mcq_topics.json) rather than a coding
+# pattern. See scripts/seed_questions.
+
+MCQ_ROUND_TYPE = "mcq"
+
+_MCQ_SYSTEM = (
+    "You write rigorous multiple-choice questions for software-engineering ONLINE ASSESSMENTS. "
+    "Exactly ONE option is correct; the distractors are plausible but clearly wrong on inspection. "
+    "You output ONLY a single valid JSON object — no markdown, no prose, no code fences."
+)
+
+_MCQ_DIFFICULTY_GUIDE = {
+    "easy": "Direct recall or a one-step application of a single concept; clear to anyone who knows the topic.",
+    "medium": "Requires applying a concept or tracing a short snippet; distractors reflect common misconceptions.",
+    "hard": "Subtle distinctions or multi-step reasoning / tricky edge behaviour; even strong candidates must think.",
+}
+
+_MCQ_SCHEMA = """Return JSON with EXACTLY these keys:
+{
+  "question": "the full question stem. If it involves code, include the snippet inline (use \\n for newlines) and name the language.",
+  "options": ["four distinct answer options as plain strings — no 'A)'/'B)' prefixes, no 'all/none of the above'"],
+  "correct_index": 0,
+  "explanation": "1-3 sentences on why the correct option is right (and, if useful, why a tempting distractor is wrong)"
+}"""
+
+
+class _GeneratedMCQ(BaseModel):
+    """Validated shape of the LLM's MCQ JSON response."""
+
+    question: str
+    options: list[str]
+    correct_index: int
+    explanation: str = ""
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize(cls, data):
+        if not isinstance(data, dict):
+            return data
+        d = dict(data)
+        d["question"] = _as_text(d.get("question") or d.get("stem") or d.get("prompt"))
+        if isinstance(d.get("options"), list):
+            d["options"] = [_as_text(o).strip() for o in d["options"]]
+        # accept the answer as an index OR as the exact option text
+        if "correct_index" not in d or d.get("correct_index") is None:
+            ans = d.get("answer", d.get("correct", d.get("correct_answer")))
+            opts = d.get("options") or []
+            if isinstance(ans, bool):
+                pass
+            elif isinstance(ans, int):
+                d["correct_index"] = ans
+            elif isinstance(ans, str) and ans.strip() in opts:
+                d["correct_index"] = opts.index(ans.strip())
+        d["explanation"] = _as_text(d.get("explanation", ""))
+        return d
+
+    @field_validator("options")
+    @classmethod
+    def _valid_options(cls, v: list[str]) -> list[str]:
+        cleaned = [o for o in v if o]
+        if len(cleaned) < 3:
+            raise ValueError("need >= 3 non-empty options")
+        if len(set(cleaned)) != len(cleaned):
+            raise ValueError("options must be distinct")
+        return cleaned
+
+    @model_validator(mode="after")
+    def _index_in_range(self):
+        if not 0 <= self.correct_index < len(self.options):
+            raise ValueError("correct_index out of range")
+        return self
+
+
+async def generate_mcq_question(
+    *,
+    company_id: str | None,
+    level: str,
+    round_type: str,
+    difficulty: str,
+    focus: str | list[str],
+    seed: int | None = None,
+) -> GenerationResult:
+    """Generate ONE multiple-choice question for an OA MCQ section.
+
+    `focus` is an MCQ topic id/label (data/mcq_topics.json), e.g. "os" or "Operating Systems";
+    a random subtopic is sampled for variety. LLM-only with a small JSON retry. Company flavour
+    is irrelevant (CS fundamentals are universal), so `company_id` is carried only for payload
+    scoping and is typically None (the shared pool). Lets QuotaExhaustedError propagate so the
+    seeder can stop cleanly.
+    """
+    from datetime import datetime, timezone
+
+    rng = random.Random(seed)
+    chosen_focus = (
+        rng.choice(focus) if isinstance(focus, list) and focus else (focus if isinstance(focus, str) else "")
+    )
+    # `focus` is a topic id/label, optionally pinned to a concept as 'topic::subtopic' (the seeder
+    # pins one per slot so every concept is covered; the live path may pass just a topic).
+    topic_key, _, explicit_sub = chosen_focus.partition("::")
+    topic = resolve_mcq_topic(topic_key) or {
+        "id": (topic_key or "general").lower().replace(" ", "_"),
+        "category": "cs_fundamentals",
+        "label": topic_key or "Computer Science",
+        "subtopics": [topic_key] if topic_key else ["fundamentals"],
     }
-    return GenerationResult(question=payload, attempts=1)
+    subtopics = topic.get("subtopics") or [topic["label"]]
+    subtopic = explicit_sub.strip() or rng.choice(subtopics)
+    nonce = uuid4().hex[:8]
+
+    prompt = "\n".join(
+        [
+            f"Write ONE original {difficulty} multiple-choice question for a software-engineering "
+            f"online assessment.",
+            "",
+            f"Topic area: {topic['label']} ({topic['category']})",
+            f"Specific concept to test: {subtopic}",
+            f"Difficulty calibration: {_MCQ_DIFFICULTY_GUIDE.get(difficulty, _MCQ_DIFFICULTY_GUIDE['medium'])}",
+            "",
+            "Requirements:",
+            "- Exactly FOUR options, exactly ONE unambiguously correct; the other three are plausible "
+            "distractors that reflect real misconceptions, not obviously silly.",
+            "- Self-contained and unambiguous — a knowledgeable person agrees on the single answer.",
+            "- For predict-the-output topics, include a short, correct, deterministic code snippet and "
+            "name the language; the correct option must be its ACTUAL output.",
+            "- No 'all of the above' / 'none of the above'; no option prefixes like 'A)'.",
+            f"- Fresh wording and values; do NOT reuse a canonical textbook example verbatim. (seed {nonce})",
+            "",
+            _MCQ_SCHEMA,
+        ]
+    )
+
+    llm = get_generation_llm(temperature=settings.GENERATION_TEMPERATURE, json_mode=True, model=settings.GROQ_MODEL)
+    error = "no attempts made"
+    for attempt in range(1, _OPEN_MAX_ATTEMPTS + 1):
+        try:
+            raw = await _invoke_llm(llm, _MCQ_SYSTEM, prompt)
+        except _GroqBadRequestError:  # type: ignore[misc]
+            error = "groq json_validate_failed"
+            continue
+        data = _extract_json(raw)
+        if not data:
+            error = "unparseable JSON"
+            continue
+        try:
+            mcq = _GeneratedMCQ(**data)
+        except ValidationError as e:
+            error = f"schema validation failed: {e.errors()[:2]}"
+            continue
+
+        stem = mcq.question.strip()
+        title = (stem.splitlines()[0].strip() if stem else "") or f"{topic['label']}: {subtopic}"
+        payload = {
+            "company_id": company_id,
+            "type": MCQ_ROUND_TYPE,
+            "difficulty": difficulty,
+            "title": title[:255],
+            "description": stem,
+            "tags": [topic["category"], topic["id"], subtopic],
+            "constraints": None,
+            "examples": None,
+            "starter_code": None,
+            "reference_solution": None,
+            "test_cases": None,
+            "mcq": {
+                "options": mcq.options,
+                "correct_index": mcq.correct_index,
+                "explanation": mcq.explanation.strip(),
+                "category": topic["category"],
+            },
+            "validated_at": datetime.now(timezone.utc),
+        }
+        return GenerationResult(question=payload, attempts=attempt)
+    return GenerationResult(question=None, attempts=_OPEN_MAX_ATTEMPTS, error=error)
 
 
 def generator_for(round_type: str):
-    """Pick the generator for a round type: machine-coding spec, open prompt, or validated coding."""
+    """Pick the generator for a round type: MCQ, machine-coding spec, open prompt, or validated coding."""
+    if round_type == MCQ_ROUND_TYPE:
+        return generate_mcq_question
     if round_type == "machine_coding":
         return generate_machine_coding_question
     if round_type in OPEN_ROUND_TYPES:

@@ -11,7 +11,7 @@ import time
 import redis.asyncio as aioredis
 
 _CODE_TTL = 7_200             # 2h — matches session/conversation TTLs
-OBSERVE_MIN_INTERVAL = 25     # seconds between proactive code observations
+OBSERVE_MIN_INTERVAL = 60     # seconds between proactive code observations (token-budgeted)
 SUMMARY_EVERY = 8             # regenerate the running summary every N new messages
 
 
@@ -29,6 +29,23 @@ def _summary_key(round_id: str) -> str:
 
 def _summary_count_key(round_id: str) -> str:
     return f"rz:round:{round_id}:summary_count"
+
+
+def _hints_key(round_id: str) -> str:
+    return f"rz:round:{round_id}:hints_used"
+
+
+async def incr_hints_used(redis: aioredis.Redis, round_id: str) -> int:
+    """Count one on-demand hint the candidate took. Returns the new total. Flushed onto the
+    round at completion and factored into scoring (a graded lifeline — hints lower the bar met)."""
+    n = await redis.incr(_hints_key(round_id))
+    await redis.expire(_hints_key(round_id), _CODE_TTL)
+    return int(n)
+
+
+async def get_hints_used(redis: aioredis.Redis, round_id: str) -> int:
+    raw = await redis.get(_hints_key(round_id))
+    return int(raw) if raw else 0
 
 
 async def save_code(redis: aioredis.Redis, round_id: str, language: str, code: str) -> None:

@@ -196,7 +196,7 @@ export function FinalCTA() {
               <ArrowRightIcon className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </button>
             <p className="relative mt-4 text-xs text-gray-500">
-              No credit card · 2 free interview loops every week
+              No credit card — 2 free interview loops every week
             </p>
           </div>
         </div>

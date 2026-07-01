@@ -1,6 +1,6 @@
 // Round lifecycle + code-execution API helpers.
 import { api } from "./api";
-import type { RoundStateOut, RunResult, SubmitResult } from "./types";
+import type { OaFinishResult, RoundStateOut, RunResult, SubmitResult } from "./types";
 
 const base = (sessionId: string, roundId: string) =>
   `/sessions/${sessionId}/rounds/${roundId}`;
@@ -20,11 +20,19 @@ export const getRoundState = (s: string, r: string) =>
 export const runCode = (
   s: string,
   r: string,
-  body: { language: string; code: string; stdin?: string }
+  body: { language: string; code: string; stdin?: string; question_id?: string }
 ) => api.post<RunResult>(`${base(s, r)}/run`, body).then((x) => x.data);
 
 export const submitCode = (s: string, r: string, body: { language: string; code: string }) =>
   api.post<SubmitResult>(`${base(s, r)}/submit`, body).then((x) => x.data);
+
+// Multi-question OA: grade + finalize the whole assessment in one shot.
+export interface OaFinishPayload {
+  coding: { question_id: string; language: string; code: string }[];
+  mcq: { question_id: string; selected_index: number }[];
+}
+export const finishOA = (s: string, r: string, body: OaFinishPayload) =>
+  api.post<OaFinishResult>(`${base(s, r)}/oa/finish`, body).then((x) => x.data);
 
 // Common props for every round body component.
 export interface RoundBodyProps {

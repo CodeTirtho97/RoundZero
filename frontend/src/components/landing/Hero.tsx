@@ -123,7 +123,7 @@ export default function Hero() {
 
             <div className={`mt-3 transition-all duration-500 ${frame.hint ? "opacity-100" : "opacity-0"}`}>
               <div className="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-200">
-                💡 Hint · You're already tracking what you've seen, so use it.
+                💡 Hint — You're already tracking what you've seen, so use it.
               </div>
             </div>
           </div>

@@ -8,6 +8,28 @@ export interface CompanyListItem {
   available_levels: string[];
 }
 
+export interface McqSection {
+  count: number;
+  categories: string[];
+}
+
+export interface QuestionPlan {
+  count: number; // how many (coding) questions this round carries
+  difficulties: string[]; // per-question difficulty, e.g. ["medium", "hard"]
+  adaptive: boolean; // whether the interviewer stretches/adjusts difficulty mid-round
+  mcqs?: McqSection | null; // OA MCQ section, when the company runs a mixed coding+MCQ OA
+}
+
+// Human label for what a round carries, e.g. "1 question", "2 questions",
+// or "2 coding + 10 MCQs" for a mixed OA.
+export function questionCountLabel(plan: QuestionPlan | null | undefined): string | null {
+  if (!plan || !plan.count) return null;
+  if (plan.mcqs && plan.mcqs.count > 0) {
+    return `${plan.count} coding + ${plan.mcqs.count} MCQs`;
+  }
+  return `${plan.count} question${plan.count === 1 ? "" : "s"}`;
+}
+
 export interface RoundConfig {
   order: number;
   type: string;
@@ -15,6 +37,7 @@ export interface RoundConfig {
   duration_minutes: number;
   difficulty: string;
   focus: string[];
+  question_plan: QuestionPlan;
 }
 
 export interface CompanyAbout {
@@ -59,6 +82,8 @@ export interface RoundOut {
   status: string; // pending | in_progress | completed | skipped
   score: number | null;
   max_score: number;
+  question_plan: QuestionPlan | null;
+  what_to_expect: string | null; // company-specific briefing blurb
   started_at: string | null;
   completed_at: string | null;
 }
@@ -132,8 +157,16 @@ export interface RoundReadiness {
   count: number;
 }
 
+export interface CriterionTrend {
+  name: string;
+  avg: number; // 0-100
+  count: number;
+  delta: number; // recent-vs-earlier change (signed, 0-100); 0 if too few samples
+}
+
 export interface DashboardStats {
   readiness: RoundReadiness[]; // sorted strongest-first
+  criteria: CriterionTrend[]; // per-criterion averages, strongest-first
 }
 
 export interface TimerState {
@@ -161,10 +194,38 @@ export interface QuestionView {
   tags: string[];
 }
 
+export interface McqView {
+  id: string;
+  difficulty: string;
+  question: string; // the stem
+  options: string[];
+  category: string | null;
+}
+
+export interface OaItemView {
+  index: number;
+  kind: "coding" | "mcq";
+  coding: QuestionView | null;
+  mcq: McqView | null;
+}
+
 export interface RoundStateOut extends RoundOut {
   session_id: string;
   timer: TimerState | null;
   question: QuestionView | null;
+  oa_items: OaItemView[] | null; // OA only: the ordered coding+MCQ set
+}
+
+export interface OaFinishResult {
+  status: string;
+  score: number;
+  max_score: number;
+  overall: number;
+  verdict: string;
+  coding_passed: number;
+  coding_total: number;
+  mcq_correct: number;
+  mcq_total: number;
 }
 
 export interface RunResult {
@@ -190,6 +251,44 @@ export interface ScoreCriterion {
   comment: string;
 }
 
+export interface TranscriptTurn {
+  speaker: string; // "candidate" | "interviewer"
+  content: string;
+}
+
+export interface CodeReceipt {
+  language: string;
+  code: string;
+  passed: number | null;
+  total: number | null;
+  verdict: string | null;
+}
+
+export interface OaCodingItem {
+  title: string;
+  difficulty: string | null;
+  language: string | null;
+  code: string;
+  passed: number | null;
+  total: number | null;
+  verdict: string | null;
+}
+
+export interface OaMcqItem {
+  question: string;
+  options: string[];
+  selected_index: number | null;
+  correct_index: number | null;
+  correct: boolean;
+  explanation: string | null;
+  category: string | null;
+}
+
+export interface OaBreakdown {
+  coding: OaCodingItem[];
+  mcq: OaMcqItem[];
+}
+
 export interface RoundScoreView {
   id: string;
   type: string;
@@ -202,6 +301,10 @@ export interface RoundScoreView {
   criteria: ScoreCriterion[];
   strengths: string[];
   improvements: string[];
+  ideal_answer: string | null; // "what a strong answer looked like"
+  transcript: TranscriptTurn[]; // receipts — the round's conversation
+  code: CodeReceipt | null; // receipts — the round's code submission
+  oa: OaBreakdown | null; // receipts — per-item results for a multi-question OA
   note: string | null;
 }
 
@@ -214,6 +317,8 @@ export interface Scorecard {
   verdict: string | null;
   completed_rounds: number;
   total_rounds: number;
+  synthesis: string | null; // cross-round narrative debrief
+  focus_areas: string[]; // prioritised things to work on next
   rounds: RoundScoreView[];
 }
 

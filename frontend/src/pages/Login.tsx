@@ -2,8 +2,9 @@
 import { useState, type ComponentType, type InputHTMLAttributes, type SVGProps } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { api, apiErrorMessage } from "../lib/api";
+import { api } from "../lib/api";
 import { logoUrl } from "../lib/constants";
+import ErrorState from "../components/shared/ErrorState";
 import Logo, { LogoMark } from "../components/shared/Logo";
 import ThemeToggle from "../components/shared/ThemeToggle";
 import {
@@ -91,7 +92,7 @@ export default function Login() {
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [pwFocused, setPwFocused] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
   const isRegister = mode === "register";
@@ -123,7 +124,7 @@ export default function Login() {
       }
       navigate("/dashboard");
     } catch (err) {
-      setError(apiErrorMessage(err, "Authentication failed"));
+      setError(err);
     } finally {
       setBusy(false);
     }
@@ -302,7 +303,7 @@ export default function Login() {
               </div>
             )}
 
-            {error && <p className="text-sm text-rose-500 dark:text-rose-400">{error}</p>}
+            {error != null && <ErrorState error={error} compact />}
 
             <button
               type="submit"

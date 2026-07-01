@@ -10,10 +10,15 @@ export interface Briefing {
 export const ROUND_BRIEFING: Record<string, Briefing> = {
   oa: {
     format:
-      "A timed coding screen. Solve the problem against hidden test cases, with no interviewer. It's auto-graded the moment you submit.",
-    evaluated: ["Correctness vs hidden tests", "Edge-case handling", "Time complexity"],
-    tools: ["Code editor"],
-    tips: ["Read the constraints before coding.", "Run the examples, then test your own edge cases."],
+      "A timed online assessment. Move between questions from the left rail — coding problems (solved against hidden test cases) and, for some companies, multiple-choice questions on CS fundamentals and aptitude. No interviewer; everything is auto-graded when you finish.",
+    evaluated: ["Correctness vs hidden tests", "Edge-case handling", "CS-fundamentals MCQs", "Time complexity"],
+    tools: ["Code editor", "Multiple choice"],
+    tips: [
+      "Read the constraints before coding.",
+      "Run the examples, then test your own edge cases.",
+      "Answer the MCQs too — they count toward your score.",
+      "Use the left rail to jump between questions; Finish grades the whole set.",
+    ],
     voice: false,
   },
   dsa: {
@@ -39,6 +44,7 @@ export const ROUND_BRIEFING: Record<string, Briefing> = {
     tools: ["Code editor", "Compile check"],
     tips: [
       "Get a working version first, then refactor toward clean abstractions.",
+      "Organize your solution into multiple focused classes/modules (in the one file) — clear decomposition is rewarded over a single monolithic blob.",
       "An AI reviewer grades your code on correctness, structure, abstractions, extensibility, and edge cases.",
       "It's judged on design, not tests, so clean and readable beats cramming in features.",
       "You submit once. Use the compile check, then review before you submit.",

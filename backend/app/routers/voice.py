@@ -53,6 +53,35 @@ WS_WRONG_TYPE = 4400
 HISTORY_TURNS = 10  # last-N verbatim context window
 STREAM_TIMEOUT = 40.0  # overall cap on streaming one interviewer reply (incl. fallbacks)
 
+
+def _is_quota_error(exc: Exception) -> bool:
+    """True when the live LLM failed because the provider's rate/quota budget is spent."""
+    m = str(exc).lower()
+    return any(
+        s in m
+        for s in ("429", "rate limit", "ratelimit", "quota", "resource_exhausted", "too many requests")
+    )
+
+
+def _live_error_text(exc: Exception) -> str:
+    """Reassuring, actionable message for a failed live turn — a quota/rate-limit wall must never
+    read as 'the round is broken': the candidate can always end the round and still be scored."""
+    if _is_quota_error(exc):
+        return (
+            "The AI interviewer has hit its usage limit for now. You can keep working and end the "
+            "round whenever you're ready — your work is saved and will still be scored."
+        )
+    return (
+        "The interviewer hit a snag responding (the AI service may be busy). Give it a moment and "
+        "try again — you can also end the round anytime and it'll still be scored."
+    )
+
+
+_LIVE_TIMEOUT_TEXT = (
+    "The interviewer took too long to respond (the AI service is slow or rate-limited right now). "
+    "Try again in a moment — you can end the round anytime and it'll still be scored."
+)
+
 # Varied opening lines so the round doesn't feel scripted ({c} = company name).
 _GREETINGS = [
     "Hey, good to meet you! I'm one of the engineers here at {c}, and I'll be your interviewer "
@@ -185,6 +214,9 @@ async def dsa_round_ws(
                 history = await get_last_n_messages(redis, str(round_id), HISTORY_TURNS)
                 summary = await dsa.get_summary(redis, str(round_id))
                 snap = await dsa.get_code(redis, str(round_id)) or {}
+                _t = await get_timer(redis, str(round_id))
+                _elapsed = int(_t["duration_seconds"] - _t["remaining_seconds"]) if _t else 0
+                _remaining = int(_t["remaining_seconds"]) if _t else 0
 
                 # Stream the reply token-by-token so the UI shows it forming; the client
                 # speaks (TTS) only on the final frame.
@@ -198,6 +230,8 @@ async def dsa_round_ws(
                         language=snap.get("language", ""),
                         history=history,
                         summary=summary,
+                        elapsed_seconds=_elapsed,
+                        remaining_seconds=_remaining,
                     ):
                         acc += piece
                         await websocket.send_json(
@@ -208,18 +242,10 @@ async def dsa_round_ws(
                 try:
                     reply = (await asyncio.wait_for(_stream_reply(), timeout=STREAM_TIMEOUT)).strip()
                 except asyncio.TimeoutError:
-                    await websocket.send_json({
-                        "type": "error",
-                        "text": "The interviewer took too long to respond. The AI service is slow or "
-                        "rate-limited right now. Try saying that again in a moment.",
-                    })
+                    await websocket.send_json({"type": "error", "text": _LIVE_TIMEOUT_TEXT})
                     continue
-                except Exception:
-                    await websocket.send_json({
-                        "type": "error",
-                        "text": "The interviewer hit an error responding (the AI service may be "
-                        "rate-limited or down). Try again shortly.",
-                    })
+                except Exception as e:
+                    await websocket.send_json({"type": "error", "text": _live_error_text(e)})
                     continue
 
                 if not reply:
@@ -237,14 +263,38 @@ async def dsa_round_ws(
                 code = raw.get("code") or ""
                 await dsa.save_code(redis, str(round_id), language, code)
 
-                # Only the time's-up nudge is automatic here. Proactive HINTS are now
-                # request-driven (see "request_hint") so we don't bombard the candidate
-                # or burn tokens on every snapshot.
                 timer = await get_timer(redis, str(round_id))
                 if timer and timer["expired"]:
                     msg = "That's time on this round. Let's wrap up, go ahead and submit what you have."
                     await _persist_turn(redis, round_id, "assistant", msg)
                     await websocket.send_json({"type": "agent_message", "text": msg, "final": True})
+                elif await dsa.claim_observation_slot(redis, str(round_id)):
+                    # Proactive interjection: the interviewer watches the code and speaks up UNPROMPTED
+                    # if the candidate seems stuck, off-track, or done — like a real interviewer. It's
+                    # token-budgeted by the observation throttle and mostly stays silent (the agent
+                    # decides). Distinct from the graded "I'm stuck" lifeline, so it is NOT counted as a
+                    # hint. Best-effort: a quota/rate-limit or any error just stays silent (no nagging).
+                    history = await get_last_n_messages(redis, str(round_id), HISTORY_TURNS)
+                    summary = await dsa.get_summary(redis, str(round_id))
+                    elapsed = int(timer["duration_seconds"] - timer["remaining_seconds"]) if timer else 0
+                    remaining = int(timer["remaining_seconds"]) if timer else 0
+                    try:
+                        nudge = await dsa_agent.code_observation(
+                            company_name=company_name,
+                            level=level,
+                            question_text=question_text,
+                            code=code,
+                            language=language,
+                            history=history,
+                            elapsed_seconds=elapsed,
+                            remaining_seconds=remaining,
+                            summary=summary,
+                        )
+                    except Exception:
+                        nudge = None
+                    if nudge:
+                        await _persist_turn(redis, round_id, "assistant", nudge)
+                        await websocket.send_json({"type": "agent_message", "text": nudge, "final": True})
 
             elif mtype == "request_hint":
                 # The client asks for a hint only when the candidate has been idle a while
@@ -271,6 +321,8 @@ async def dsa_round_ws(
                     hint = None
                 if hint:
                     await _persist_turn(redis, round_id, "assistant", hint)
+                    # Count it — this is the graded "I'm stuck" lifeline; hints lower the bar met.
+                    await dsa.incr_hints_used(redis, str(round_id))
                     await websocket.send_json({"type": "hint", "text": hint})
 
             elif mtype == "ping":
@@ -356,6 +408,8 @@ async def conversation_round_ws(
         company = get_company(sess.company_id) or {}
         company_name = company.get("name", sess.company_id)
         interview_style = company.get("interview_style", "")
+        company_values = company.get("values", [])
+        bar_raiser = bool(company.get("bar_raiser", False))
         level = sess.level
         round_type = rnd.type
 
@@ -386,6 +440,7 @@ async def conversation_round_ws(
         return behavioral_agent.interviewer_reply_stream(
             company_name=company_name, level=level, round_type=round_type,
             interview_style=interview_style, prompt=prompt, cross_round_context=cross_ctx,
+            values=company_values, bar_raiser=bar_raiser,
             history=history, summary=summary,
         )
 
@@ -433,18 +488,10 @@ async def conversation_round_ws(
                 try:
                     reply = (await asyncio.wait_for(_stream_reply(), timeout=STREAM_TIMEOUT)).strip()
                 except asyncio.TimeoutError:
-                    await websocket.send_json({
-                        "type": "error",
-                        "text": "The interviewer took too long to respond. The AI service is slow or "
-                        "rate-limited right now. Try saying that again in a moment.",
-                    })
+                    await websocket.send_json({"type": "error", "text": _LIVE_TIMEOUT_TEXT})
                     continue
-                except Exception:
-                    await websocket.send_json({
-                        "type": "error",
-                        "text": "The interviewer hit an error responding (the AI service may be "
-                        "rate-limited or down). Try again shortly.",
-                    })
+                except Exception as e:
+                    await websocket.send_json({"type": "error", "text": _live_error_text(e)})
                     continue
 
                 if not reply:
@@ -579,18 +626,10 @@ async def system_design_round_ws(
                 try:
                     reply = (await asyncio.wait_for(_stream_reply(), timeout=STREAM_TIMEOUT)).strip()
                 except asyncio.TimeoutError:
-                    await websocket.send_json({
-                        "type": "error",
-                        "text": "The interviewer took too long to respond. The AI service is slow or "
-                        "rate-limited right now. Try saying that again in a moment.",
-                    })
+                    await websocket.send_json({"type": "error", "text": _LIVE_TIMEOUT_TEXT})
                     continue
-                except Exception:
-                    await websocket.send_json({
-                        "type": "error",
-                        "text": "The interviewer hit an error responding (the AI service may be "
-                        "rate-limited or down). Try again shortly.",
-                    })
+                except Exception as e:
+                    await websocket.send_json({"type": "error", "text": _live_error_text(e)})
                     continue
 
                 if not reply:
@@ -652,6 +691,8 @@ async def system_design_round_ws(
                     hint = None
                 if hint:
                     await _persist_turn(redis, round_id, "assistant", hint)
+                    # Count it — graded "I'm stuck" lifeline (same as DSA).
+                    await dsa.incr_hints_used(redis, str(round_id))
                     await websocket.send_json({"type": "hint", "text": hint})
 
             elif mtype == "ping":

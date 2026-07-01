@@ -1,0 +1,53 @@
+{
+  "_comment": "MCQ topic taxonomy for OA MCQ sections (Goldman/Flipkart/Swiggy/Amazon-style). Each topic has a category (cs_fundamentals | output_prediction | aptitude), a human label, and concrete subtopics the generator samples from for variety. Seeding draws (difficulty x topic) slots from this; the generator picks a subtopic per question.",
+  "topics": [
+    {
+      "id": "os",
+      "category": "cs_fundamentals",
+      "label": "Operating Systems",
+      "subtopics": ["processes vs threads", "CPU scheduling", "deadlocks & the four conditions", "memory management & paging", "synchronization (locks, semaphores)", "virtual memory & page replacement"]
+    },
+    {
+      "id": "dbms",
+      "category": "cs_fundamentals",
+      "label": "DBMS",
+      "subtopics": ["normalization & normal forms", "indexing & B-trees", "ACID & transactions", "isolation levels & anomalies", "SQL query semantics", "joins & keys"]
+    },
+    {
+      "id": "networks",
+      "category": "cs_fundamentals",
+      "label": "Computer Networks",
+      "subtopics": ["TCP vs UDP", "the OSI / TCP-IP layers", "HTTP & status codes", "DNS resolution", "IP addressing & subnetting", "congestion & flow control"]
+    },
+    {
+      "id": "oop",
+      "category": "cs_fundamentals",
+      "label": "OOP & Design",
+      "subtopics": ["inheritance & polymorphism", "encapsulation & abstraction", "the SOLID principles", "common design patterns", "composition vs inheritance", "virtual dispatch & overriding"]
+    },
+    {
+      "id": "complexity",
+      "category": "cs_fundamentals",
+      "label": "Complexity & DSA Theory",
+      "subtopics": ["time complexity of a snippet", "space complexity", "solving recurrences", "data-structure operation costs", "best/worst/average case", "asymptotic comparison"]
+    },
+    {
+      "id": "output_prediction",
+      "category": "output_prediction",
+      "label": "Predict the Output",
+      "subtopics": ["C/C++ snippet output", "Java snippet output", "Python snippet output", "pointer & reference behavior", "operator precedence & evaluation order", "integer overflow & type coercion"]
+    },
+    {
+      "id": "aptitude",
+      "category": "aptitude",
+      "label": "Quantitative Aptitude",
+      "subtopics": ["probability", "permutations & combinations", "number theory & divisibility", "ratios, percentages & averages", "time-speed-distance / work"]
+    },
+    {
+      "id": "logical_reasoning",
+      "category": "aptitude",
+      "label": "Logical Reasoning",
+      "subtopics": ["number / letter series", "seating & arrangement puzzles", "data interpretation", "syllogisms", "blood relations & directions"]
+    }
+  ]
+}

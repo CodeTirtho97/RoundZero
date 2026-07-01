@@ -25,13 +25,21 @@ class Settings(BaseSettings):
     GEMINI_MODEL: str = "gemini-2.5-flash"  # used for vision (resume parsing, whiteboard)
 
     # Code execution
-    # ce.judge0.com = free public instance (no key needed)
-    # judge0-ce.p.rapidapi.com = RapidAPI (set JUDGE0_API_KEY)
-    JUDGE0_URL: str = "https://ce.judge0.com"
-    JUDGE0_API_KEY: str = ""  # leave empty for ce.judge0.com
+    # judge0-ce.p.rapidapi.com = RapidAPI per-use (set JUDGE0_API_KEY) — billable,
+    #   ~$0.0017/submission. With a key set we submit synchronously (?wait=true) so a
+    #   validation costs ONE request, not create + many polls.
+    # ce.judge0.com = free public instance (leave JUDGE0_API_KEY empty) — unreliable.
+    JUDGE0_URL: str = "https://judge0-ce.p.rapidapi.com"
+    JUDGE0_API_KEY: str = ""  # set to your RapidAPI key; empty = free public ce.judge0.com
     JUDGE0_TIMEOUT: float = 30.0  # seconds — HTTP timeout per Judge0 call
     JUDGE0_MAX_CONCURRENCY: int = 4  # cap concurrent submissions (public instance is shared)
     JUDGE0_CPU_TIME_LIMIT: float = 5.0  # seconds — per-submission CPU budget
+    # Cost guard: live (per-round) generation of a CODING question validates its
+    # solution via the code runner, so on a billable runner (JUDGE0_API_KEY set) each
+    # coding round start costs ~8 submissions. We REFUSE live coding generation on a
+    # billable runner unless this is explicitly True — those rounds serve from the
+    # seeded bank instead. Prompt-only rounds and the seed script are unaffected.
+    ALLOW_BILLABLE_LIVE_GEN: bool = False
 
     # Question generator
     QUESTION_GEN_MAX_ATTEMPTS: int = 3  # regen tries before a (company, focus) slot is skipped
@@ -54,6 +62,9 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@postgres:5432/roundzero"
     REDIS_URL: str = "redis://redis:6379"
+    # Run `alembic upgrade head` on backend startup, so a schema change never strands the app
+    # on a missing column. Set False to manage migrations manually (e.g. multi-replica prod).
+    RUN_MIGRATIONS_ON_STARTUP: bool = True
 
     # Auth
     JWT_SECRET_KEY: str = "change-this-to-a-long-random-secret"

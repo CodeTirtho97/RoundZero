@@ -119,7 +119,7 @@ export default function PipelineView({ rounds, activeRoundId, onSelect }: Pipeli
                   )}
                 </div>
                 <div className="text-xs text-gray-500">
-                  {TYPE_LABEL[r.type] ?? r.type} · {r.duration_minutes}m
+                  {TYPE_LABEL[r.type] ?? r.type} — {r.duration_minutes}m
                 </div>
               </button>
             </li>

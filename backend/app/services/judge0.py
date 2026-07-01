@@ -1,11 +1,12 @@
 """Judge0 CE API wrapper.
 
-Talks to a Judge0 Community Edition instance — by default the free public
-`ce.judge0.com` (no API key). Switching to RapidAPI is a single env-var change:
-set JUDGE0_URL + JUDGE0_API_KEY (see app/config.py).
+Talks to a Judge0 Community Edition instance — by default RapidAPI's judge0-ce
+(per-use billing; set JUDGE0_API_KEY). Leaving the key empty falls back to the free
+public `ce.judge0.com`, which is unreliable (submissions often never leave the queue).
 
-We submit with create-then-poll rather than `?wait=true`: `wait` is disabled on
-many hosted instances and unreliable on the public one. Polling works everywhere.
+Two submit paths (see run_code): with a key set we POST `?wait=true` for a single
+synchronous request (one billed call per submission); keyless we create-then-poll,
+since `wait` is disabled on the public instance.
 
 Used by:
   - the question generator, to validate that a reference solution passes its own
@@ -100,6 +101,9 @@ def resolve_language_id(language: str) -> int:
     return LANGUAGE_IDS[key]
 
 
+_RESULT_FIELDS = "status_id,status,stdout,stderr,compile_output,time,memory"
+
+
 async def _create_submission(
     client: httpx.AsyncClient, payload: dict
 ) -> str:
@@ -117,16 +121,33 @@ async def _create_submission(
     return token
 
 
+async def _submit_and_wait(client: httpx.AsyncClient, payload: dict) -> dict:
+    """Submit and get the verdict in ONE request via `?wait=true`.
+
+    Used for hosts that support synchronous submissions (e.g. RapidAPI's
+    judge0-ce). This matters for cost: on RapidAPI per-use every HTTP call is
+    billed, so create-then-poll would charge for many requests per submission.
+    `wait=true` costs exactly one. The public ce.judge0.com disables `wait`, so
+    the keyless path still uses create-then-poll below.
+    """
+    resp = await client.post(
+        "/submissions",
+        params={"base64_encoded": "true", "wait": "true", "fields": _RESULT_FIELDS},
+        json=payload,
+        headers=_headers(),
+    )
+    if resp.status_code >= 400:
+        raise Judge0Error(f"Judge0 submission failed ({resp.status_code}): {resp.text[:300]}")
+    return resp.json()
+
+
 async def _poll_submission(
-    client: httpx.AsyncClient, token: str, *, max_polls: int = 40, interval: float = 0.5
+    client: httpx.AsyncClient, token: str, *, max_polls: int = 120, interval: float = 0.75
 ) -> dict:
     for _ in range(max_polls):
         resp = await client.get(
             f"/submissions/{token}",
-            params={
-                "base64_encoded": "true",
-                "fields": "status_id,status,stdout,stderr,compile_output,time,memory",
-            },
+            params={"base64_encoded": "true", "fields": _RESULT_FIELDS},
             headers=_headers(),
         )
         if resp.status_code >= 400:
@@ -183,8 +204,13 @@ async def run_code(
             base_url=settings.JUDGE0_URL, timeout=settings.JUDGE0_TIMEOUT
         )
     try:
-        token = await _create_submission(client, payload)
-        body = await _poll_submission(client, token)
+        if settings.JUDGE0_API_KEY:
+            # Hosted instance (RapidAPI): one synchronous request, quota-friendly.
+            body = await _submit_and_wait(client, payload)
+        else:
+            # Public ce.judge0.com: `wait` is disabled, so create-then-poll.
+            token = await _create_submission(client, payload)
+            body = await _poll_submission(client, token)
         return _to_result(body)
     finally:
         if owns_client:

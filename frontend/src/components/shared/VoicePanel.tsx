@@ -179,7 +179,7 @@ export default function VoicePanel({
               {interviewer?.role && (
                 <>
                   <span className="font-medium">{interviewer.role}</span>
-                  <span className="text-gray-300 dark:text-gray-600">·</span>
+                  <span className="text-gray-300 dark:text-gray-600">—</span>
                 </>
               )}
               <span

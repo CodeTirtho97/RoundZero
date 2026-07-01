@@ -1,10 +1,37 @@
+import asyncio
+import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import sentry_sdk
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
+
+
+def _upgrade_db() -> None:
+    """Run `alembic upgrade head` synchronously. Called in a worker thread (env.py uses
+    asyncio.run, which can't run inside the server's event loop)."""
+    from alembic import command
+    from alembic.config import Config
+
+    root = Path(__file__).resolve().parents[1]  # backend/ (holds alembic.ini + alembic/)
+    cfg = Config(str(root / "alembic.ini"))
+    cfg.set_main_option("script_location", str(root / "alembic"))  # absolute, cwd-independent
+    command.upgrade(cfg, "head")
+
+
+async def _run_migrations() -> None:
+    """Bring the DB schema to head on startup so a new column never strands the app. Best-effort:
+    log and continue on failure (a bad migration shouldn't take the whole service down)."""
+    try:
+        await asyncio.to_thread(_upgrade_db)
+        logger.info("DB migrations applied (alembic upgrade head).")
+    except Exception:
+        logger.exception("startup migration failed — continuing; run 'alembic upgrade head' manually.")
 from app.routers.auth import router as auth_router
 from app.routers.code import router as code_router
 from app.routers.companies import router as companies_router
@@ -19,6 +46,8 @@ from app.routers.voice import router as voice_router
 async def lifespan(app: FastAPI):
     if settings.SENTRY_DSN:
         sentry_sdk.init(dsn=settings.SENTRY_DSN, traces_sample_rate=0.1)
+    if settings.RUN_MIGRATIONS_ON_STARTUP:
+        await _run_migrations()
     yield
 
 

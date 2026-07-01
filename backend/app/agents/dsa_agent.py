@@ -63,6 +63,10 @@ def _persona(company_name: str, level: str, question_text: str) -> str:
         "reply. Be encouraging but rigorous — push gently on their reasoning, edge cases, and "
         "time/space complexity. Guide with questions and small nudges; NEVER reveal the full "
         "solution or write the code for them.\n"
+        "ADAPT to how they're doing and the time left: if they're cruising, raise the bar, add a "
+        "follow-up constraint, or push on optimality or a tougher variant; if they're clearly "
+        "struggling or short on time, ease off and scaffold the next small step. Calibrate to the "
+        "level, not a fixed script.\n"
         "The problem the candidate is working on:\n"
         f'"""\n{question_text}\n"""'
     )
@@ -113,11 +117,13 @@ async def interviewer_reply(
     language: str,
     history: list[dict],
     summary: str = "",
+    elapsed_seconds: int = 0,
+    remaining_seconds: int = 0,
 ) -> str:
     """Spoken reply to the candidate's latest turn (last item in `history`)."""
     llm = get_live_llm(temperature=0.5, max_tokens=300)
     system = _persona(company_name, level, question_text)
-    human = _reply_human(code, language, history, summary)
+    human = _reply_human(code, language, history, summary, elapsed_seconds, remaining_seconds)
     resp = await asyncio.wait_for(
         llm.ainvoke([("system", system), ("human", human)]), timeout=LIVE_LLM_TIMEOUT
     )
@@ -125,9 +131,18 @@ async def interviewer_reply(
     return _truncate_words(content.strip(), REPLY_MAX_WORDS)
 
 
-def _reply_human(code: str, language: str, history: list[dict], summary: str) -> str:
+def _reply_human(
+    code: str, language: str, history: list[dict], summary: str,
+    elapsed_seconds: int = 0, remaining_seconds: int = 0,
+) -> str:
+    time_line = (
+        f"Time check: about {elapsed_seconds // 60} min in, ~{remaining_seconds // 60} min left.\n"
+        if (elapsed_seconds or remaining_seconds)
+        else ""
+    )
     return (
         f"{_summary_block(summary)}"
+        f"{time_line}"
         f"Recent conversation:\n{_history_text(history)}\n\n"
         f"{_code_block(code, language)}\n\n"
         "Respond to the candidate's latest message as the interviewer. Under 100 words."
@@ -143,6 +158,8 @@ async def interviewer_reply_stream(
     language: str,
     history: list[dict],
     summary: str = "",
+    elapsed_seconds: int = 0,
+    remaining_seconds: int = 0,
 ) -> AsyncIterator[str]:
     """Stream the interviewer's reply token-by-token (LangChain `.astream`).
 
@@ -151,7 +168,7 @@ async def interviewer_reply_stream(
     """
     llm = get_live_llm(temperature=0.5, max_tokens=300)
     system = _persona(company_name, level, question_text)
-    human = _reply_human(code, language, history, summary)
+    human = _reply_human(code, language, history, summary, elapsed_seconds, remaining_seconds)
     async for chunk in llm.astream([("system", system), ("human", human)]):
         text = chunk.content if isinstance(chunk.content, str) else str(chunk.content)
         if text:

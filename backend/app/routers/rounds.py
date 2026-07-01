@@ -34,15 +34,17 @@ from app.core.security import get_current_user
 from app.data.loader import get_company, get_rounds
 from app.db.models import InterviewSession, QuestionBank, Round, User
 from app.db.session import get_session
-from app.rounds import system_design
+from app.rounds import dsa as dsa_state, system_design
 from app.schemas.round import (
     CompleteRoundRequest,
+    McqView,
+    OaItemView,
     QuestionView,
     RoundStateOut,
     TimerState,
 )
 from app.services.conversation import persist_conversation
-from app.services.question_service import get_question_for_round
+from app.services.question_service import get_question_for_round, pick_mcqs_from_bank
 from app.services.timer import clear_timer, get_timer, start_timer
 
 router = APIRouter(prefix="/sessions/{session_id}/rounds", tags=["rounds"])
@@ -173,7 +175,42 @@ def _question_view(q: QuestionBank | None) -> QuestionView | None:
     )
 
 
-def _build_state(rnd: Round, timer: dict | None, question: QuestionView | None) -> RoundStateOut:
+def _mcq_view(q: QuestionBank | None) -> McqView | None:
+    """Candidate-safe MCQ view — options WITHOUT the correct index."""
+    if q is None or not q.mcq:
+        return None
+    return McqView(
+        id=q.id,
+        difficulty=q.difficulty,
+        question=q.description,
+        options=list(q.mcq.get("options") or []),
+        category=q.mcq.get("category"),
+    )
+
+
+async def _oa_item_views(db: AsyncSession, rnd: Round) -> list[OaItemView] | None:
+    """Build the candidate-safe OA item set (coding QuestionViews + MCQ views) from rnd.oa_items.
+    None for non-OA rounds or an OA that never assembled items."""
+    items = rnd.oa_items
+    if rnd.type != "oa" or not items:
+        return None
+    views: list[OaItemView] = []
+    for i, it in enumerate(items):
+        qid = it.get("question_id")
+        q = await db.get(QuestionBank, uuid.UUID(qid)) if qid else None
+        if it.get("kind") == "mcq":
+            views.append(OaItemView(index=i, kind="mcq", mcq=_mcq_view(q)))
+        else:
+            views.append(OaItemView(index=i, kind="coding", coding=_question_view(q)))
+    return views
+
+
+def _build_state(
+    rnd: Round,
+    timer: dict | None,
+    question: QuestionView | None,
+    oa_items: list[OaItemView] | None = None,
+) -> RoundStateOut:
     return RoundStateOut(
         id=rnd.id,
         session_id=rnd.session_id,
@@ -185,6 +222,7 @@ def _build_state(rnd: Round, timer: dict | None, question: QuestionView | None) 
         status=rnd.status,
         score=rnd.score,
         max_score=rnd.max_score,
+        question_plan=rnd.question_plan,
         started_at=rnd.started_at,
         completed_at=rnd.completed_at,
         timer=(
@@ -198,6 +236,7 @@ def _build_state(rnd: Round, timer: dict | None, question: QuestionView | None) 
             else None
         ),
         question=question,
+        oa_items=oa_items,
     )
 
 
@@ -261,6 +300,10 @@ async def _finalize_round(
             rnd.code_submission = {"whiteboard_description": desc}
     if score is not None:
         rnd.score = score
+    # Persist on-demand hints taken (live coding) so the scorer can weigh them.
+    hints = await dsa_state.get_hints_used(redis, str(rnd.id))
+    if hints:
+        rnd.hints_used = hints
     rnd.status = new_status
     rnd.completed_at = _now()
 
@@ -325,24 +368,87 @@ async def submit_gate_remaining(redis: aioredis.Redis, round_id: uuid.UUID) -> i
     return max(0, int(needed - elapsed))
 
 
+# An expired OA isn't zeroed instantly: the open client auto-submits its in-progress answers at
+# the deadline (so partial work is graded). We give that finish call a grace window to land before
+# the lazy fallback marks an abandoned (closed-tab) OA as a 0. Must be < the timer key's TTL grace
+# (timer._GRACE_SECONDS = 120) so the deadline is still readable while we wait.
+OA_FINISH_GRACE_SECONDS = 45
+
+
 async def finalize_if_expired_oa(
     db: AsyncSession, redis: aioredis.Redis, sess: InterviewSession, rnd: Round
 ) -> bool:
-    """Lazily auto-complete an OA round whose server-side timer has run out.
+    """Lazily auto-complete an OA round whose server-side timer has run out — the safety net for a
+    candidate who closed the tab without finishing.
 
-    With no background worker, expiry is enforced opportunistically: any status/
-    timer read (or a late submit) triggers this. Score carries over from the last
-    submission, or 0 if the candidate never submitted. Returns True if it acted.
+    With no background worker, expiry is enforced opportunistically: any status/timer read triggers
+    this. But we wait OA_FINISH_GRACE_SECONDS past the deadline first, so an OPEN client's
+    auto-finish (which fires at the deadline and grades its answers) wins the race; only a truly
+    abandoned OA falls through to a deterministic 0. Returns True if it acted.
     """
     if rnd.type != "oa" or rnd.status != "in_progress":
         return False
     timer = await get_timer(redis, str(rnd.id))
-    # in-progress OA with no timer key => the key aged out past its deadline => expired
-    expired = timer is None or timer["expired"]
-    if not expired:
-        return False
+    if timer is None:
+        past = float("inf")  # key aged out (>120s past deadline) → definitely abandoned
+    elif timer["expired"]:
+        past = datetime.now(timezone.utc).timestamp() - timer["deadline"]
+    else:
+        return False  # not expired yet
+    if past < OA_FINISH_GRACE_SECONDS:
+        return False  # within grace — let the open client's auto-finish grade its answers first
     await _finalize_round(db, redis, sess, rnd, new_status="completed", score=rnd.score or 0.0)
     return True
+
+
+async def _assemble_oa_items(
+    db: AsyncSession,
+    sess: InterviewSession,
+    rnd: Round,
+    cfg: dict | None,
+    served_ids: list[str],
+) -> None:
+    """Build a multi-question OA: N coding problems (one per planned difficulty) + M MCQs (from
+    the seeded shared bank by category). Stores rnd.oa_items and points rnd.question_id at the
+    first coding item (back-compat for run/grade/scorecard). Mutates served_ids in place.
+
+    Coding uses the live-first/bank path; MCQs are bank-only (you can't live-generate 10 at start).
+    Degrades gracefully — a missing coding gen or an empty MCQ bank just yields fewer items."""
+    plan = rnd.question_plan or {}
+    focus_pool = cfg.get("focus", []) if cfg else []
+    items: list[dict] = []
+
+    for diff in (plan.get("difficulties") or [rnd.difficulty]):
+        q = await get_question_for_round(
+            db,
+            company_id=sess.company_id,
+            level=sess.level,
+            round_type="oa",
+            difficulty=diff,
+            focus_pool=focus_pool,
+            exclude_ids=[uuid.UUID(x) for x in served_ids],
+            prefer_live=settings.ROUND_PREFER_LIVE,
+        )
+        if q is not None:
+            items.append({"kind": "coding", "question_id": str(q.id)})
+            served_ids.append(str(q.id))
+
+    mcqs_cfg = plan.get("mcqs")
+    if isinstance(mcqs_cfg, dict) and mcqs_cfg.get("count"):
+        mcqs = await pick_mcqs_from_bank(
+            db,
+            categories=mcqs_cfg.get("categories") or [],
+            count=int(mcqs_cfg["count"]),
+            exclude_ids=[uuid.UUID(x) for x in served_ids],
+        )
+        for m in mcqs:
+            items.append({"kind": "mcq", "question_id": str(m.id)})
+            served_ids.append(str(m.id))
+
+    rnd.oa_items = items
+    first_coding = next((it for it in items if it["kind"] == "coding"), None)
+    if first_coding:
+        rnd.question_id = uuid.UUID(first_coding["question_id"])
 
 
 # ── endpoints ─────────────────────────────────────────────────────────────────
@@ -363,7 +469,8 @@ async def start_round(
     if rnd.status == "in_progress":
         timer = await get_timer(redis, str(round_id))
         question = await db.get(QuestionBank, rnd.question_id) if rnd.question_id else None
-        return _build_state(rnd, timer, _question_view(question))
+        oa_items = await _oa_item_views(db, rnd)
+        return _build_state(rnd, timer, _question_view(question), oa_items)
 
     if rnd.status in TERMINAL:
         raise HTTPException(status_code=409, detail=f"Round already {rnd.status}.")
@@ -387,11 +494,21 @@ async def start_round(
     state = await get_session_state(redis, str(session_id)) or {}
     served_ids: list[str] = list(state.get("served_question_ids", []))
 
-    # Assign a question for rounds that use one (coding + the seedable open rounds);
-    # live-first, bank fallback. technical_resume is excluded (resume-specific, live-only).
-    if rnd.type in QUESTION_ROUND_TYPES and rnd.question_id is None:
-        cfg_rounds = get_rounds(sess.company_id, sess.level)
-        cfg = next((c for c in cfg_rounds if c["order"] == rnd.round_order), None)
+    # Assign question(s) for rounds that use them; live-first, bank fallback.
+    cfg_rounds = get_rounds(sess.company_id, sess.level)
+    cfg = next((c for c in cfg_rounds if c["order"] == rnd.round_order), None)
+
+    if rnd.type == "oa" and not rnd.oa_items:
+        # OA is a multi-question assessment: N coding + M MCQs (HackerRank-style).
+        await _assemble_oa_items(db, sess, rnd, cfg, served_ids)
+        if not rnd.oa_items:
+            raise HTTPException(
+                status_code=503,
+                detail="No OA questions available — generation failed and the bank is empty.",
+            )
+    elif rnd.type in QUESTION_ROUND_TYPES and rnd.question_id is None:
+        # Single-question rounds (dsa coding + the seedable open rounds). technical_resume is
+        # excluded (resume-specific, live-only).
         focus_pool = cfg.get("focus", []) if cfg else []
         question = await get_question_for_round(
             db,
@@ -426,7 +543,8 @@ async def start_round(
     await _sync_state(redis, sess, rounds, served_ids=served_ids)
 
     question = await db.get(QuestionBank, rnd.question_id) if rnd.question_id else None
-    return _build_state(rnd, timer, _question_view(question))
+    oa_items = await _oa_item_views(db, rnd)
+    return _build_state(rnd, timer, _question_view(question), oa_items)
 
 
 @router.post("/{round_id}/complete", response_model=RoundStateOut)
@@ -496,7 +614,8 @@ async def get_round_state(
     await finalize_if_expired_oa(db, redis, sess, rnd)  # lazy server-side auto-complete
     timer = await get_timer(redis, str(round_id)) if rnd.status == "in_progress" else None
     question = await db.get(QuestionBank, rnd.question_id) if rnd.question_id else None
-    return _build_state(rnd, timer, _question_view(question))
+    oa_items = await _oa_item_views(db, rnd)
+    return _build_state(rnd, timer, _question_view(question), oa_items)
 
 
 @router.get("/{round_id}/timer", response_model=TimerState | None)

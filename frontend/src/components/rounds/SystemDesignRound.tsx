@@ -23,13 +23,11 @@ const PLACEHOLDER_PROMPT = {
   description:
     "Design a service that turns long URLs into short, unique aliases and redirects users from the short link to the original. Walk me through the API, the data model, how you generate unique keys, and how you scale the read path.",
   constraints:
-    "~100M new URLs/day · read:write ≈ 100:1\nRedirect latency < 50ms (p99)\n7-char keys, collision-free\nSupport custom aliases + link expiry\nBasic click analytics",
+    "~100M new URLs/day, read:write ≈ 100:1\nRedirect latency < 50ms (p99)\n7-char keys, collision-free\nSupport custom aliases + link expiry\nBasic click analytics",
 };
 
 const CAPTURE_MS = 30_000; // screenshot the whiteboard every 30s
-const IDLE_MS = 4 * 60 * 1000; // request a hint after 4 min of inactivity
-const THINKING_MS = 2 * 60 * 1000; // …or if the AI has been quiet > 2 min
-const HINT_COOLDOWN_MS = 4 * 60 * 1000; // never request more than once per 4 min
+const HINT_COOLDOWN_MS = 45 * 1000; // min gap between on-demand "I'm stuck" hint requests
 
 async function blobToBase64(blob: Blob): Promise<string> {
   const dataUrl = await new Promise<string>((resolve, reject) => {
@@ -77,6 +75,7 @@ export default function SystemDesignRound({ sessionId, state, onCompleted }: Rou
   const [hints, setHints] = useState<string[]>([]);
   const [toast, setToast] = useState<Toast | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [hintCooling, setHintCooling] = useState(false);
 
   const { connected, agentMessage, hint, error: socketError, sendUserMessage, sendWhiteboard, requestHint } =
     useSystemDesignSocket(state.id);
@@ -129,20 +128,15 @@ export default function SystemDesignRound({ sessionId, state, onCompleted }: Rou
     return () => clearInterval(id);
   }, [connected, sendWhiteboard]);
 
-  // hint cadence: only when idle > 4 min OR the AI has been quiet > 2 min, at most once / 4 min
-  useEffect(() => {
-    const id = setInterval(() => {
-      if (!connected) return;
-      const now = Date.now();
-      const idle = now - lastActivity.current > IDLE_MS;
-      const quiet = thinkingSince.current > 0 && now - thinkingSince.current > THINKING_MS;
-      if ((idle || quiet) && now - lastHintReq.current > HINT_COOLDOWN_MS) {
-        lastHintReq.current = now;
-        requestHint();
-      }
-    }, 30_000);
-    return () => clearInterval(id);
-  }, [connected, requestHint]);
+  // Hints are an explicit, graded "I'm stuck" lifeline (see askHint) — no auto-firing on idle.
+  const askHint = useCallback(() => {
+    if (!connected || hintCooling) return;
+    lastActivity.current = Date.now();
+    lastHintReq.current = Date.now();
+    requestHint();
+    setHintCooling(true);
+    setTimeout(() => setHintCooling(false), HINT_COOLDOWN_MS);
+  }, [connected, hintCooling, requestHint]);
 
   const handleVoiceSubmit = (text: string) => {
     lastActivity.current = Date.now();
@@ -246,8 +240,9 @@ export default function SystemDesignRound({ sessionId, state, onCompleted }: Rou
           <div className="min-h-0 flex-1 overflow-auto">
             {recentHints.length > 0 && (
               <>
-                <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                  💡 Hints
+                <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                  <span>💡 Hints used: {hints.length}</span>
+                  <span className="font-medium normal-case tracking-normal text-gray-400">affects your score</span>
                 </div>
                 <div className="space-y-2">
                   {recentHints.map((h, i) => (
@@ -265,14 +260,24 @@ export default function SystemDesignRound({ sessionId, state, onCompleted }: Rou
 
           <div className="flex shrink-0 flex-col items-end gap-1.5">
             {error && <p className="text-sm text-rose-500 dark:text-rose-400">{error}</p>}
-            <button
-              onClick={() => setConfirmEnd(true)}
-              disabled={busy || gate > 0}
-              title={gate > 0 ? "You can end the round after 20% of the time" : undefined}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/50 px-5 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-500 hover:text-white disabled:cursor-not-allowed disabled:border-black/10 disabled:bg-transparent disabled:text-gray-400 dark:text-rose-400 dark:hover:text-white dark:disabled:border-white/10 dark:disabled:text-gray-600"
-            >
-              {gate > 0 ? `End in ${formatClock(gate)}` : busy ? "Ending…" : "End round"}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={askHint}
+                disabled={!connected || hintCooling || busy}
+                title="Ask the interviewer for a hint — this counts against your score"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-300"
+              >
+                💡 {hintCooling ? "Asked…" : "I'm stuck"}
+              </button>
+              <button
+                onClick={() => setConfirmEnd(true)}
+                disabled={busy || gate > 0}
+                title={gate > 0 ? "You can end the round after 20% of the time" : undefined}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/50 px-5 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-500 hover:text-white disabled:cursor-not-allowed disabled:border-black/10 disabled:bg-transparent disabled:text-gray-400 dark:text-rose-400 dark:hover:text-white dark:disabled:border-white/10 dark:disabled:text-gray-600"
+              >
+                {gate > 0 ? `End in ${formatClock(gate)}` : busy ? "Ending…" : "End round"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
