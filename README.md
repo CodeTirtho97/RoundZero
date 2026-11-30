@@ -12,7 +12,7 @@ design, machine coding, and **live voice conversations** with an AI interviewer 
 like that company — and walk away with a recruiter-grade scorecard telling you exactly where
 you stand.
 
-[![▶ Live Demo](https://img.shields.io/badge/▶_Live_Demo-round--zero-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://round-zero-tirth-v1.vercel.app)
+[![▶ Live Demo](https://img.shields.io/badge/▶_Live_Demo-round--zero-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://round-zero-virid.vercel.app/)
 
 ![Python](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
